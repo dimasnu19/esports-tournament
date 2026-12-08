@@ -11,7 +11,6 @@ use App\Models\Tournament;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -29,30 +28,22 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Data Master Game (sesuai Panduan Prompting)
+        // 2. Satu Game Resmi: Mobile Legends: Bang Bang
         $mlbb = Game::updateOrCreate(
-            ['name' => 'Mobile Legends'],
+            ['name' => 'Mobile Legends: Bang Bang'],
             [
                 'description' => 'Turnamen MOBA 5v5 Mobile Legends: Bang Bang.',
                 'team_size' => 5,
             ]
         );
 
-        $valorant = Game::updateOrCreate(
-            ['name' => 'Valorant'],
-            [
-                'description' => 'Turnamen FPS taktis 5v5 Valorant.',
-                'team_size' => 5,
-            ]
-        );
-
         // 3. Artikel Awal
         Article::updateOrCreate(
-            ['slug' => 'pembukaan-turnamen-esports-kampus-2026'],
+            ['slug' => 'pembukaan-turnamen-mlbb-kampus-2026'],
             [
                 'author_id' => $admin->id,
-                'title' => 'Pembukaan Turnamen E-Sports Kampus 2026',
-                'content' => 'Pendaftaran Turnamen E-Sports Kampus 2026 resmi dibuka! Pastikan seluruh kapten tim telah melengkapi daftar anggota sesuai ketentuan masing-masing game sebelum batas waktu pendaftaran berakhir.',
+                'title' => 'Pembukaan Turnamen Mobile Legends: Bang Bang 2026',
+                'content' => 'Pendaftaran Turnamen Mobile Legends: Bang Bang resmi dibuka! Pastikan seluruh kapten tim telah melengkapi daftar 5 anggota tim sebelum batas waktu pendaftaran berakhir.',
                 'is_published' => true,
                 'published_at' => now(),
             ]
@@ -60,10 +51,10 @@ class DatabaseSeeder extends Seeder
 
         // 4. Data Sampel Peserta, Tim, Turnamen & Pendaftaran untuk Pengujian Admin
         $tournament = Tournament::updateOrCreate(
-            ['name' => 'Campus Cup Mobile Legends Season 1'],
+            ['name' => 'Campus Cup Mobile Legends: Bang Bang Season 1'],
             [
                 'game_id' => $mlbb->id,
-                'description' => 'Turnamen antar tim Mobile Legends sistem Single Elimination.',
+                'description' => 'Turnamen antar tim Mobile Legends: Bang Bang sistem Single Elimination.',
                 'start_date' => now()->addDays(7)->toDateString(),
                 'registration_deadline' => now()->addDays(5)->toDateString(),
                 'min_teams' => 4,
@@ -128,7 +119,7 @@ class DatabaseSeeder extends Seeder
                 );
             }
 
-            // 5 tim approved (untuk langsung uji bye bracket) + 1 tim pending (untuk uji approval/reject admin)
+            // 5 tim approved (untuk langsung uji bye bracket) + 1 tim pending (untuk uji approval/reject/batal admin)
             Registration::updateOrCreate(
                 ['tournament_id' => $tournament->id, 'team_id' => $team->id],
                 [
@@ -138,12 +129,12 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 1 Turnamen Valorant berstatus Open
+        // 1 Turnamen Mobile Legends: Bang Bang berstatus Open
         Tournament::updateOrCreate(
-            ['name' => 'Valorant Campus Masters 2026'],
+            ['name' => 'MLBB Campus Masters 2026'],
             [
-                'game_id' => $valorant->id,
-                'description' => 'Kompetisi Valorant 5v5 terbuka untuk seluruh tim terdaftar.',
+                'game_id' => $mlbb->id,
+                'description' => 'Kompetisi Mobile Legends: Bang Bang 5v5 terbuka untuk seluruh tim terdaftar.',
                 'start_date' => now()->addDays(14)->toDateString(),
                 'registration_deadline' => now()->addDays(10)->toDateString(),
                 'min_teams' => 4,

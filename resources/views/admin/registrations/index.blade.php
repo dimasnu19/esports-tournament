@@ -87,81 +87,71 @@
                                         </span>
                                     </td>
                                     <td>{{ $reg->admin_note ?: '-' }}</td>
-                                    <td>
-                                        @if ($reg->status === 'pending' || $reg->status === 'rejected')
-                                            <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-success mb-1"
-                                                        onclick="return confirm('Setujui pendaftaran tim {{ $reg->team->name }}?')">
-                                                    Approve
-                                                </button>
-                                            </form>
-                                        @endif
-
-                                        @if ($reg->status === 'pending')
-                                            <button type="button" class="btn btn-sm btn-danger mb-1"
-                                                    data-toggle="modal" data-target="#rejectModal{{ $reg->id }}">
-                                                Reject
+                                    <td class="text-nowrap">
+                                        {{-- Tombol 1: Terima --}}
+                                        <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="btn btn-sm btn-success mb-1"
+                                                    onclick="return confirm('Terima pendaftaran tim {{ $reg->team->name }}?')">
+                                                Terima
                                             </button>
+                                        </form>
 
-                                            <div class="modal fade" id="rejectModal{{ $reg->id }}" tabindex="-1" role="dialog">
-                                                <div class="modal-dialog" role="document">
-                                                    <form action="{{ route('admin.registrations.reject', $reg) }}" method="POST" class="modal-content">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">Tolak Pendaftaran: {{ $reg->team->name }}</h5>
-                                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            <div class="form-group mb-0">
-                                                                <label>Alasan Penolakan <span class="text-danger">*</span></label>
-                                                                <textarea name="admin_note" rows="3" class="form-control" required placeholder="Contoh: Anggota tim belum memenuhi kuota..."></textarea>
-                                                            </div>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                                                            <button type="submit" class="btn btn-danger">Tolak Pendaftaran</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        @endif
+                                        {{-- Tombol 2: Tolak atau Diskualifikasi --}}
+                                        <button type="button" class="btn btn-sm btn-warning text-white mb-1"
+                                                data-toggle="modal" data-target="#evalModal{{ $reg->id }}">
+                                            Tolak / DQ
+                                        </button>
 
-                                        @if ($reg->status === 'approved')
-                                            <button type="button" class="btn btn-sm btn-dark mb-1"
-                                                    data-toggle="modal" data-target="#dqModal{{ $reg->id }}">
-                                                Diskualifikasi (DQ)
+                                        {{-- Tombol 3: Batal (hapus pendaftaran) --}}
+                                        <form action="{{ route('admin.registrations.destroy', $reg) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-danger mb-1"
+                                                    onclick="return confirm('Batalkan dan hapus pendaftaran tim {{ $reg->team->name }}?')">
+                                                Batal
                                             </button>
+                                        </form>
 
-                                            <div class="modal fade" id="dqModal{{ $reg->id }}" tabindex="-1" role="dialog">
-                                                <div class="modal-dialog" role="document">
-                                                    <form action="{{ route('admin.registrations.disqualify', $reg) }}" method="POST" class="modal-content">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title">Diskualifikasi Tim: {{ $reg->team->name }}</h5>
-                                                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                        {{-- Modal Tolak atau Diskualifikasi --}}
+                                        <div class="modal fade text-wrap" id="evalModal{{ $reg->id }}" tabindex="-1" role="dialog">
+                                            <div class="modal-dialog" role="document">
+                                                <form action="{{ route('admin.registrations.reject-or-dq', $reg) }}" method="POST" class="modal-content">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Tolak / Diskualifikasi: {{ $reg->team->name }}</h5>
+                                                        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="form-group">
+                                                            <label>Pilih Tindakan <span class="text-danger">*</span></label>
+                                                            <select name="action" class="form-control" required>
+                                                                <option value="rejected" {{ $reg->status !== 'approved' ? 'selected' : '' }}>
+                                                                    Tolak Pendaftaran (Rejected)
+                                                                </option>
+                                                                <option value="disqualified" {{ $reg->status === 'approved' ? 'selected' : '' }}>
+                                                                    Diskualifikasi Tim (Disqualified)
+                                                                </option>
+                                                            </select>
                                                         </div>
-                                                        <div class="modal-body">
-                                                            <p class="text-warning small mb-2">
-                                                                <i class="mdi mdi-alert-outline"></i>
-                                                                Jika turnamen sedang berjalan (Ongoing), pertandingan aktif tim ini otomatis dimenangkan lawan secara Walkover (WO).
-                                                            </p>
-                                                            <div class="form-group mb-0">
-                                                                <label>Alasan Diskualifikasi</label>
-                                                                <textarea name="admin_note" rows="3" class="form-control" placeholder="Alasan diskualifikasi..."></textarea>
-                                                            </div>
+                                                        <p class="text-warning small mb-2">
+                                                            <i class="mdi mdi-alert-outline"></i>
+                                                            Jika memilih Diskualifikasi saat turnamen Ongoing, pertandingan aktif tim ini otomatis dimenangkan lawan secara Walkover (WO).
+                                                        </p>
+                                                        <div class="form-group mb-0">
+                                                            <label>Alasan / Catatan Admin</label>
+                                                            <textarea name="admin_note" rows="3" class="form-control" placeholder="Wajib diisi jika menolak pendaftaran...">{{ $reg->admin_note }}</textarea>
                                                         </div>
-                                                        <div class="modal-footer">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                                                            <button type="submit" class="btn btn-dark">Konfirmasi Diskualifikasi</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                                                        <button type="submit" class="btn btn-danger">Simpan Tindakan</button>
+                                                    </div>
+                                                </form>
                                             </div>
-                                        @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

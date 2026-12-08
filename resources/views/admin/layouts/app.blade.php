@@ -15,7 +15,7 @@
                     <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="logo">
                         <i class="mdi mdi-trophy-variant"></i>
                         <span>
-                            E-Sports Panel
+                            ADMIN
                         </span>
                     </a>
 
@@ -25,10 +25,6 @@
                 </div>
 
                 <div class="d-flex align-items-center">
-                    <a href="{{ route('home') }}" class="btn btn-sm btn-outline-primary mr-3 d-none d-sm-inline-block">
-                        <i class="feather-external-link mr-1"></i> Halaman Publik
-                    </a>
-
                     @auth
                     <div class="dropdown d-inline-block ml-2">
                         <button type="button" class="btn header-item waves-effect waves-light" id="page-header-user-dropdown"

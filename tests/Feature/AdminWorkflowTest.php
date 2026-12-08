@@ -64,7 +64,7 @@ class AdminWorkflowTest extends TestCase
         $this->get(route('admin.articles.create'))->assertOk();
         $this->get(route('admin.articles.edit', $article))->assertOk();
         $this->get(route('admin.games.index'))->assertOk();
-        $this->get(route('admin.games.create'))->assertOk();
+        $this->get(route('admin.games.create'))->assertRedirect(route('admin.games.index'));
         $this->get(route('admin.games.edit', $game))->assertOk();
         $this->get(route('admin.tournaments.index'))->assertOk();
         $this->get(route('admin.tournaments.create'))->assertOk();
@@ -102,25 +102,34 @@ class AdminWorkflowTest extends TestCase
             ->assertRedirect(route('admin.articles.index'));
         $this->assertDatabaseMissing('articles', ['id' => $article->id]);
 
-        // Game delete blocked when linked to tournament
-        $mlbb = Game::where('name', 'Mobile Legends')->firstOrFail();
+        // Game delete blocked when linked to tournament & second game creation blocked
+        $mlbb = Game::where('name', 'Mobile Legends: Bang Bang')->firstOrFail();
         $this->delete(route('admin.games.destroy', $mlbb))
             ->assertRedirect(route('admin.games.index'))
             ->assertSessionHas('error');
         $this->assertDatabaseHas('games', ['id' => $mlbb->id]);
 
-        // Unused game can be created and deleted
         $this->post(route('admin.games.store'), [
             'name' => 'PUBG Mobile',
             'team_size' => 4,
             'description' => 'Battle Royale',
-        ])->assertRedirect(route('admin.games.index'));
+        ])->assertRedirect(route('admin.games.index'))
+            ->assertSessionHas('error');
+        $this->assertDatabaseMissing('games', ['name' => 'PUBG Mobile']);
 
-        $pubg = Game::where('name', 'PUBG Mobile')->firstOrFail();
-        $this->delete(route('admin.games.destroy', $pubg))
-            ->assertRedirect(route('admin.games.index'))
-            ->assertSessionHas('success');
-        $this->assertDatabaseMissing('games', ['id' => $pubg->id]);
+        // Creating tournament automatically assigns Mobile Legends: Bang Bang
+        $this->post(route('admin.tournaments.store'), [
+            'name' => 'MLBB Open Cup',
+            'registration_deadline' => now()->addDays(2)->toDateString(),
+            'start_date' => now()->addDays(4)->toDateString(),
+            'min_teams' => 4,
+            'max_teams' => 8,
+            'status' => 'open',
+        ])->assertRedirect(route('admin.tournaments.index'));
+        $this->assertDatabaseHas('tournaments', [
+            'name' => 'MLBB Open Cup',
+            'game_id' => $mlbb->id,
+        ]);
     }
 
     public function test_admin_can_blacklist_and_evaluate_registrations(): void
@@ -130,6 +139,11 @@ class AdminWorkflowTest extends TestCase
 
         $pendingReg = Registration::where('status', 'pending')->firstOrFail();
 
+        // Pending team should NOT appear on Tim & Blacklist before being approved
+        $this->get(route('admin.teams.index'))
+            ->assertOk()
+            ->assertDontSee($pendingReg->team->name);
+
         // Reject requires admin_note
         $this->patch(route('admin.registrations.reject', $pendingReg), [
             'admin_note' => 'Logo tim tidak sesuai ketentuan.',
@@ -137,10 +151,21 @@ class AdminWorkflowTest extends TestCase
 
         $this->assertSame('rejected', $pendingReg->fresh()->status);
 
-        // Approve rejected registration
+        // Approve rejected registration -> now appears on Tim & Blacklist
         $this->patch(route('admin.registrations.approve', $pendingReg))
             ->assertRedirect();
         $this->assertSame('approved', $pendingReg->fresh()->status);
+
+        $this->get(route('admin.teams.index'))
+            ->assertOk()
+            ->assertSee($pendingReg->team->name);
+
+        // Combined Tolak / DQ endpoint
+        $this->patch(route('admin.registrations.reject-or-dq', $pendingReg), [
+            'action' => 'rejected',
+            'admin_note' => 'Dokumen belum lengkap.',
+        ])->assertRedirect();
+        $this->assertSame('rejected', $pendingReg->fresh()->status);
 
         // Blacklist & Unblacklist team
         $team = $pendingReg->team;
@@ -151,6 +176,12 @@ class AdminWorkflowTest extends TestCase
 
         $this->patch(route('admin.teams.blacklist', $team))->assertRedirect();
         $this->assertFalse($team->fresh()->is_blacklisted);
+
+        // Batal (hapus pendaftaran)
+        $this->delete(route('admin.registrations.destroy', $pendingReg))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->assertDatabaseMissing('registrations', ['id' => $pendingReg->id]);
     }
 
     public function test_bracket_generation_with_byes_scoring_and_podium(): void

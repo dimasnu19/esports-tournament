@@ -36,52 +36,60 @@ Route::get('/dashboard', function () {
 
 // Panel Admin / Panitia
 Route::middleware(['auth', 'check.blacklist', 'role:admin'])
-    ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
         // Manajemen Artikel
-        Route::resource('articles', AdminArticleController::class)->except(['show']);
+        Route::resource('admin/articles', AdminArticleController::class)
+            ->except(['show'])
+            ->names('articles');
 
         // Manajemen Game
-        Route::resource('games', AdminGameController::class)->except(['show']);
+        Route::resource('admin/games', AdminGameController::class)
+            ->except(['show'])
+            ->names('games');
 
         // Manajemen Turnamen
-        Route::resource('tournaments', AdminTournamentController::class);
-        Route::patch('tournaments/{tournament}/status', [AdminTournamentController::class, 'updateStatus'])
+        Route::resource('admin/tournaments', AdminTournamentController::class)
+            ->names('tournaments');
+        Route::patch('/admin/tournaments/{tournament}/status', [AdminTournamentController::class, 'updateStatus'])
             ->name('tournaments.status');
-        Route::patch('tournaments/{tournament}/toggle-bracket', [AdminTournamentController::class, 'toggleBracketPublish'])
+        Route::patch('/admin/tournaments/{tournament}/toggle-bracket', [AdminTournamentController::class, 'toggleBracketPublish'])
             ->name('tournaments.toggle-bracket');
 
         // Evaluasi Tim & Blacklist
-        Route::get('teams', [AdminTeamController::class, 'index'])->name('teams.index');
-        Route::patch('teams/{team}/blacklist', [AdminTeamController::class, 'toggleTeamBlacklist'])
+        Route::get('/admin/teams', [AdminTeamController::class, 'index'])->name('teams.index');
+        Route::patch('/admin/teams/{team}/blacklist', [AdminTeamController::class, 'toggleTeamBlacklist'])
             ->name('teams.blacklist');
-        Route::patch('users/{user}/blacklist', [AdminTeamController::class, 'toggleUserBlacklist'])
+        Route::patch('/admin/users/{user}/blacklist', [AdminTeamController::class, 'toggleUserBlacklist'])
             ->name('users.blacklist');
 
         // Verifikasi Pendaftaran & Diskualifikasi
-        Route::get('registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
-        Route::patch('registrations/{registration}/approve', [AdminRegistrationController::class, 'approve'])
+        Route::get('/admin/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
+        Route::patch('/admin/registrations/{registration}/approve', [AdminRegistrationController::class, 'approve'])
             ->name('registrations.approve');
-        Route::patch('registrations/{registration}/reject', [AdminRegistrationController::class, 'reject'])
+        Route::patch('/admin/registrations/{registration}/reject', [AdminRegistrationController::class, 'reject'])
             ->name('registrations.reject');
-        Route::patch('registrations/{registration}/disqualify', [AdminRegistrationController::class, 'disqualify'])
+        Route::patch('/admin/registrations/{registration}/disqualify', [AdminRegistrationController::class, 'disqualify'])
             ->name('registrations.disqualify');
+        Route::patch('/admin/registrations/{registration}/reject-or-dq', [AdminRegistrationController::class, 'rejectOrDisqualify'])
+            ->name('registrations.reject-or-dq');
+        Route::delete('/admin/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])
+            ->name('registrations.destroy');
 
         // Manajemen Bracket
-        Route::get('brackets/{tournament?}', [AdminBracketController::class, 'show'])->name('brackets.show');
-        Route::post('brackets/{tournament}/generate', [AdminBracketController::class, 'generate'])
+        Route::get('/admin/brackets/{tournament?}', [AdminBracketController::class, 'show'])->name('brackets.show');
+        Route::post('/admin/brackets/{tournament}/generate', [AdminBracketController::class, 'generate'])
             ->name('brackets.generate');
-        Route::patch('brackets/{tournament}/publish', [AdminBracketController::class, 'togglePublish'])
+        Route::patch('/admin/brackets/{tournament}/publish', [AdminBracketController::class, 'togglePublish'])
             ->name('brackets.publish');
 
         // Jadwal & Input Skor Pertandingan
-        Route::get('matches', [AdminMatchController::class, 'index'])->name('matches.index');
-        Route::patch('matches/{match}/schedule', [AdminMatchController::class, 'updateSchedule'])
+        Route::get('/admin/matches', [AdminMatchController::class, 'index'])->name('matches.index');
+        Route::patch('/admin/matches/{match}/schedule', [AdminMatchController::class, 'updateSchedule'])
             ->name('matches.schedule');
-        Route::get('matches/results', [AdminMatchController::class, 'results'])->name('matches.results');
-        Route::patch('matches/{match}/score', [AdminMatchController::class, 'updateScore'])
+        Route::get('/admin/matches/results', [AdminMatchController::class, 'results'])->name('matches.results');
+        Route::patch('/admin/matches/{match}/score', [AdminMatchController::class, 'updateScore'])
             ->name('matches.score');
     });

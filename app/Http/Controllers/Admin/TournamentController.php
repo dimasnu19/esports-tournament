@@ -23,15 +23,28 @@ class TournamentController extends Controller
 
     public function create(): View
     {
-        $games = Game::orderBy('name')->get();
+        $defaultGame = Game::firstOrCreate(
+            ['name' => 'Mobile Legends: Bang Bang'],
+            [
+                'description' => 'Turnamen MOBA 5v5 Mobile Legends: Bang Bang.',
+                'team_size' => 5,
+            ]
+        );
 
-        return view('admin.tournaments.create', compact('games'));
+        return view('admin.tournaments.create', compact('defaultGame'));
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $defaultGame = Game::firstOrCreate(
+            ['name' => 'Mobile Legends: Bang Bang'],
+            [
+                'description' => 'Turnamen MOBA 5v5 Mobile Legends: Bang Bang.',
+                'team_size' => 5,
+            ]
+        );
+
         $validated = $request->validate([
-            'game_id' => ['required', 'exists:games,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'start_date' => ['required', 'date', 'after_or_equal:registration_deadline'],
@@ -44,11 +57,12 @@ class TournamentController extends Controller
 
         Tournament::create([
             ...$validated,
+            'game_id' => $defaultGame->id,
             'is_bracket_published' => false,
         ]);
 
         return redirect()->route('admin.tournaments.index')
-            ->with('success', 'Turnamen berhasil dibuat.');
+            ->with('success', 'Turnamen Mobile Legends: Bang Bang berhasil dibuat.');
     }
 
     public function show(Tournament $tournament): View
@@ -67,15 +81,16 @@ class TournamentController extends Controller
 
     public function edit(Tournament $tournament): View
     {
-        $games = Game::orderBy('name')->get();
+        $defaultGame = $tournament->game ?? Game::firstOrFail();
 
-        return view('admin.tournaments.edit', compact('tournament', 'games'));
+        return view('admin.tournaments.edit', compact('tournament', 'defaultGame'));
     }
 
     public function update(Request $request, Tournament $tournament): RedirectResponse
     {
+        $defaultGame = Game::first() ?? $tournament->game;
+
         $validated = $request->validate([
-            'game_id' => ['required', 'exists:games,id'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'start_date' => ['required', 'date', 'after_or_equal:registration_deadline'],
@@ -91,7 +106,10 @@ class TournamentController extends Controller
                 ->with('error', 'Generate bracket terlebih dahulu sebelum mengubah status turnamen menjadi Ongoing.');
         }
 
-        $tournament->update($validated);
+        $tournament->update([
+            ...$validated,
+            'game_id' => $defaultGame->id,
+        ]);
 
         return redirect()->route('admin.tournaments.index')
             ->with('success', 'Data turnamen berhasil diperbarui.');

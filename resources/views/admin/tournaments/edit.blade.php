@@ -34,15 +34,9 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="game_id">Game <span class="text-danger">*</span></label>
-                                <select name="game_id" id="game_id" class="form-control @error('game_id') is-invalid @enderror" required>
-                                    @foreach ($games as $game)
-                                        <option value="{{ $game->id }}" {{ old('game_id', $tournament->game_id) == $game->id ? 'selected' : '' }}>
-                                            {{ $game->name }} ({{ $game->team_size }} pemain/tim)
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('game_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <label>Game</label>
+                                <input type="hidden" name="game_id" value="{{ $defaultGame->id }}">
+                                <input type="text" class="form-control" value="{{ $defaultGame->name }} ({{ $defaultGame->team_size }} pemain/tim)" readonly>
                             </div>
                         </div>
                     </div>

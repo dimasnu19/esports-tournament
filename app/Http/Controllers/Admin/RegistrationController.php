@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use App\Models\Tournament;
+use App\Models\TournamentMatch;
 use App\Services\BracketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,11 @@ class RegistrationController extends Controller
         $tournament = $registration->tournament;
         $approvedCount = $tournament->approvedRegistrations()->count();
 
-        if ($registration->status !== 'approved' && $approvedCount >= $tournament->max_teams) {
+        if ($registration->status === 'approved') {
+            return back()->with('success', "Tim {$registration->team->name} sudah berstatus Diterima (Approved).");
+        }
+
+        if ($approvedCount >= $tournament->max_teams) {
             return back()->with('error', "Kuota maksimal tim ({$tournament->max_teams}) untuk turnamen ini sudah penuh.");
         }
 
@@ -87,5 +92,44 @@ class RegistrationController extends Controller
         }
 
         return back()->with('success', "Tim {$registration->team->name} telah didiskualifikasi.");
+    }
+
+    public function rejectOrDisqualify(Request $request, Registration $registration, BracketService $bracketService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'action' => ['required', 'in:rejected,disqualified'],
+            'admin_note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        if ($validated['action'] === 'rejected') {
+            if (empty(trim((string) ($validated['admin_note'] ?? '')))) {
+                return back()->with('error', 'Alasan penolakan wajib diisi jika memilih Tolak.');
+            }
+
+            return $this->reject($request, $registration);
+        }
+
+        return $this->disqualify($request, $registration, $bracketService);
+    }
+
+    public function destroy(Registration $registration): RedirectResponse
+    {
+        $registration->load(['team']);
+
+        $inBracket = TournamentMatch::where('tournament_id', $registration->tournament_id)
+            ->where(function ($query) use ($registration) {
+                $query->where('team1_id', $registration->team_id)
+                    ->orWhere('team2_id', $registration->team_id);
+            })
+            ->exists();
+
+        if ($inBracket) {
+            return back()->with('error', 'Pendaftaran tidak dapat dihapus karena tim sudah masuk ke bracket pertandingan. Gunakan Tolak / DQ untuk mendiskualifikasi.');
+        }
+
+        $teamName = $registration->team->name;
+        $registration->delete();
+
+        return back()->with('success', "Pendaftaran tim {$teamName} berhasil dibatalkan dan dihapus.");
     }
 }

@@ -20,13 +20,22 @@ class GameController extends Controller
         return view('admin.games.index', compact('games'));
     }
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (Game::exists()) {
+            return redirect()->route('admin.games.index')
+                ->with('error', 'Sistem ini hanya menggunakan 1 game (Mobile Legends: Bang Bang).');
+        }
+
         return view('admin.games.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if (Game::exists()) {
+            return redirect()->route('admin.games.index')
+                ->with('error', 'Tidak dapat menambah game baru karena sistem dikhususkan untuk 1 game.');
+        }
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],

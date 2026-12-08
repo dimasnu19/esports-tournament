@@ -114,12 +114,6 @@
                     </li>
                 @endif
             </ul>
-
-            <div class="help-box">
-                <h5 class="text-muted font-size-15 mb-3">Portal Publik</h5>
-                <p class="font-size-13 mb-2">Pantau tampilan halaman publik &amp; leaderboard.</p>
-                <a href="{{ route('home') }}" class="btn btn-sm btn-primary btn-block">Buka Landing Page</a>
-            </div>
         </div>
         <!-- Sidebar -->
     </div>

@@ -6,11 +6,15 @@
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Master Game</h4>
+            <h4 class="mb-0 font-size-18">Master Game (Mobile Legends: Bang Bang)</h4>
             <div class="page-title-right">
-                <a href="{{ route('admin.games.create') }}" class="btn btn-primary waves-effect waves-light">
-                    <i class="mdi mdi-plus mr-1"></i> Tambah Game
-                </a>
+                @if ($games->isEmpty())
+                    <a href="{{ route('admin.games.create') }}" class="btn btn-primary waves-effect waves-light">
+                        <i class="mdi mdi-plus mr-1"></i> Tambah Game
+                    </a>
+                @else
+                    <span class="badge badge-soft-info p-2">Khusus 1 Game: Mobile Legends: Bang Bang</span>
+                @endif
             </div>
         </div>
     </div>

@@ -15,26 +15,26 @@ class TeamController extends Controller
     {
         $search = $request->query('q');
 
-        $teams = Team::with(['game', 'captain', 'acceptedMembers.user'])
-            ->when($search, function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhereHas('captain', fn ($q) => $q->where('name', 'like', "%{$search}%")->orWhere('nickname', 'like', "%{$search}%"));
+        $teams = Team::with([
+            'game',
+            'captain',
+            'acceptedMembers.user',
+            'registrations' => fn ($q) => $q->where('status', 'approved')->with('tournament'),
+        ])
+            ->where(function ($query) {
+                $query->whereHas('registrations', fn ($q) => $q->where('status', 'approved'))
+                    ->orWhere('is_blacklisted', true);
             })
-            ->latest()
-            ->paginate(10, ['*'], 'teams_page');
-
-        $players = User::where('role', 'user')
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('nickname', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                        ->orWhereHas('captain', fn ($cq) => $cq->where('name', 'like', "%{$search}%")->orWhere('nickname', 'like', "%{$search}%"));
                 });
             })
             ->latest()
-            ->paginate(10, ['*'], 'players_page');
+            ->paginate(10);
 
-        return view('admin.teams.index', compact('teams', 'players', 'search'));
+        return view('admin.teams.index', compact('teams', 'search'));
     }
 
     public function toggleTeamBlacklist(Request $request, Team $team): RedirectResponse
