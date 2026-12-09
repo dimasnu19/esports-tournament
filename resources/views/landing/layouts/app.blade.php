@@ -59,7 +59,7 @@
     <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasMenu_btn" aria-labelledby="offcanvasExampleLabel">
         <div class="offcanvas-header border-bottom">
             <div class="offcanvas-title" id="offcanvasExampleLabel">
-                <img src="{{ asset('assets/img/logo/log-black.png') }}" alt="Logo">
+                <img src="{{ asset('assets/landing/img/logo/log-black.png') }}" alt="Logo Arena E-Sports">
             </div>
             <button type="button" class="w-32px h-32px rounded d-center theme-bg text-white" data-bs-dismiss="offcanvas"
                 aria-label="Close">
@@ -70,13 +70,13 @@
             <div class="px-3">
                 <ul class="menu-style-offcanvas d-flex flex-column gap-3">
                     <li>
-                        <a href="{{ url('/') }}"
+                        <a href="{{ route('home') }}"
                             class="border-bottom rounded-1 py-2 pe-3 w-100 d-flex align-items-center justify-content-between">
                             Home
                         </a>
                     </li>
                     <li>
-                        <a href="#"
+                        <a href="{{ route('tournaments') }}"
                             class="border-bottom rounded-1 py-2 pe-3 w-100 d-flex align-items-center justify-content-between">
                             Turnamen
                         </a>
@@ -88,18 +88,18 @@
                             <i class="fas fa-angle-down"></i>
                         </a>
                         <ul class="submenu px-4 pt-2">
-                            <li><a href="#">Jadwal Pertandingan</a></li>
-                            <li><a href="#">Hasil Pertandingan</a></li>
+                            <li><a href="{{ route('schedule') }}">Jadwal Pertandingan</a></li>
+                            <li><a href="{{ route('results') }}">Hasil Pertandingan</a></li>
                         </ul>
                     </li>
                     <li>
-                        <a href="#"
+                        <a href="{{ route('articles') }}"
                             class="border-bottom rounded-1 py-2 pe-3 w-100 d-flex align-items-center justify-content-between">
                             Artikel
                         </a>
                     </li>
                     <li>
-                        <a href="#"
+                        <a href="{{ route('leaderboard') }}"
                             class="border-bottom rounded-1 py-2 pe-3 w-100 d-flex align-items-center justify-content-between">
                             Leaderboard
                         </a>
@@ -107,14 +107,14 @@
                 </ul>
 
                 <div class="offcanvas__contact mt-4">
-                    <h4 class="mb-2">Contact Persom</h4>
+                    <h4 class="mb-2">Sekretariat Panitia</h4>
                     <ul>
                         <li class="d-flex align-items-center">
                             <div class="offcanvas__contact-icon">
                                 <i class="fal fa-map-marker-alt"></i>
                             </div>
                             <div class="offcanvas__contact-text">
-                                <a target="_blank" href="#">##</a>
+                                <a href="{{ route('home') }}">Arena E-Sports Hub, Semarang</a>
                             </div>
                         </li>
                         <li class="d-flex align-items-center">
@@ -122,8 +122,8 @@
                                 <i class="fal fa-envelope"></i>
                             </div>
                             <div class="offcanvas__contact-text">
-                                <a href="mailto:panitia@esports-tournament.test">
-                                    <span>#gmail.com</span>
+                                <a href="mailto:panitia@arenaesports.id">
+                                    <span>panitia@arenaesports.id</span>
                                 </a>
                             </div>
                         </li>
@@ -132,7 +132,7 @@
                                 <i class="fal fa-clock"></i>
                             </div>
                             <div class="offcanvas__contact-text">
-                                <a target="_blank" href="#">###</a>
+                                <span>Senin - Minggu, 09:00 - 22:00 WIB</span>
                             </div>
                         </li>
                         <li class="d-flex align-items-center">
@@ -140,16 +140,37 @@
                                 <i class="far fa-phone"></i>
                             </div>
                             <div class="offcanvas__contact-text">
-                                <a href="tel:+6281234567890" class="d-block">####-####-####</a>
+                                <a href="tel:+6281234567890" class="d-block">+62 812 3456 7890</a>
                             </div>
                         </li>
                     </ul>
-                    <div class="header-button mt-4">
-                        <a href="#"
-                            class="theme-btn d-inline-flex text-white justify-content-center align-items-center gap-xxl-2 gap-2 fs-16 rounded-1 fw-500 black-clr overflow-hidden">
-                            Login / Daftar
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </a>
+                    <div class="header-button mt-4 d-flex flex-column gap-2">
+                        @auth
+                            <a href="{{ route('dashboard') }}"
+                                class="theme-btn d-inline-flex text-white justify-content-center align-items-center gap-xxl-2 gap-2 fs-16 rounded-1 fw-500 black-clr overflow-hidden">
+                                Dashboard {{ auth()->user()->role === 'admin' ? 'Admin' : 'Peserta' }}
+                                <i class="fa-solid fa-gauge-high"></i>
+                            </a>
+                            <form action="{{ route('logout') }}" method="POST" class="w-100">
+                                @csrf
+                                <button type="submit"
+                                    class="theme-btn btn-outline-blak w-100 d-inline-flex justify-content-center align-items-center gap-2 fs-16 rounded-1 fw-500">
+                                    Logout
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                </button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}"
+                                class="theme-btn d-inline-flex text-white justify-content-center align-items-center gap-xxl-2 gap-2 fs-16 rounded-1 fw-500 black-clr overflow-hidden">
+                                Login Peserta / Admin
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </a>
+                            <a href="{{ route('register') }}"
+                                class="theme-btn btn-outline-blak d-inline-flex justify-content-center align-items-center gap-2 fs-16 rounded-1 fw-500">
+                                Daftar Akun Baru
+                                <i class="fa-solid fa-user-plus"></i>
+                            </a>
+                        @endauth
                     </div>
                     <div class="social-icon d-flex align-items-center">
                         <a href="#"><i class="fab fa-instagram"></i></a>
@@ -173,6 +194,7 @@
 
     <!-- Scripts -->
     @include('landing.layouts.script')
+    @yield('scripts')
 
 </body>
 
