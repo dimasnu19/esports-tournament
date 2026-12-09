@@ -2,10 +2,10 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="author" content="authorNmaeHere">
-    <meta name="description" content="Online Food Order HTML Template">
+    <meta name="author" content="Arena E-Sports">
+    <meta name="description" content="Sistem Informasi Manajemen Turnamen E-Sports">
     <!-- ======== Page title ============ -->
-    <title>Online Food Order HTML Template</title>
+    <title>@yield('title', 'Arena E-Sports | Sistem Informasi Manajemen Turnamen E-Sports')</title>
     <!--<< Favcion >>-->
     <link rel="shortcut icon" href="{{ asset('assets/landing/img/logo/favicon.png') }}">
     <!--<< Bootstrap min.css >>-->
