@@ -46,7 +46,7 @@ class TournamentController extends Controller
             if ($request->query('sort') === 'newest') {
                 $query->orderByDesc('created_at');
             } else {
-                $query->orderByRaw("FIELD(status, 'open', 'ongoing', 'closed', 'completed')")
+                $query->orderByRaw("CASE status WHEN 'open' THEN 1 WHEN 'ongoing' THEN 2 WHEN 'closed' THEN 3 WHEN 'completed' THEN 4 ELSE 5 END")
                     ->orderBy('start_date');
             }
 

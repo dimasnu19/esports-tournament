@@ -24,7 +24,7 @@ class HomeController extends Controller
                     $query->where('status', 'approved');
                 }])
                 ->whereIn('status', ['open', 'ongoing', 'closed'])
-                ->orderByRaw("FIELD(status, 'open', 'ongoing', 'closed')")
+                ->orderByRaw("CASE status WHEN 'open' THEN 1 WHEN 'ongoing' THEN 2 WHEN 'closed' THEN 3 ELSE 4 END")
                 ->orderBy('start_date')
                 ->take(4)
                 ->get();
