@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $title = $article->title ?? 'Jadwal Resmi & Format Single Elimination Arena Cup 2026';
+        $title = $article->title ?? 'Regulasi Sistem 10 Wave (10 Tim/Wave, BO1) & Skema Playoff MLBB';
         $thumbnail = !empty($article->thumbnail)
             ? asset('storage/' . $article->thumbnail)
             : asset('assets/landing/img/inner/blog-detail-big1.jpg');
@@ -94,16 +94,17 @@
                                         {!! nl2br(e($article->content)) !!}
                                     @else
                                         <p class="black2-clr fs-16 mb-3">
-                                            Kompetisi resmi <strong>Arena E-Sports Championship 2026</strong> segera
-                                            memasuki fase penyisihan utama. Seluruh kapten tim diharapkan memastikan
-                                            jumlah anggota berstatus aktif (accepted) sesuai ketentuan <code>team_size</code>
-                                            pada divisi game yang diikuti sebelum batas waktu pendaftaran berakhir.
+                                            Seluruh event pada platform <strong>Arena E-Sports</strong> mempertandingkan
+                                            <strong>Mobile Legends: Bang Bang (5v5)</strong>. Setiap event memiliki nama turnamen,
+                                            total hadiah (<em>prize pool</em>), dan jadwal pelaksanaan yang berbeda, namun mengikuti
+                                            standar kompetisi resmi dua tahap: <strong>Babak Kualifikasi 10 Wave</strong> dan <strong>Babak Playoff</strong>.
                                         </p>
                                         <p class="black2-clr fs-16 mb-4">
-                                            Turnamen menggunakan format <strong>Single Elimination Bracket</strong>.
-                                            Jika jumlah tim yang disetujui bukan kelipatan pangkat dua (misalnya 5, 6, atau 7 tim),
-                                            sistem secara otomatis menerapkan mekanisme <em>bye</em> pada ronde pertama,
-                                            serta menyediakan pertandingan perebutan tempat ketiga bagi dua tim yang kalah di semifinal.
+                                            Pada tahap awal, 1 event terbagi menjadi <strong>10 Wave</strong> yang masing-masing dihuni oleh
+                                            <strong>10 tim</strong> dengan skema <strong>Best of 1 (BO1)</strong> (skor 1 kemenangan langsung lolos).
+                                            Tim yang menjuarai Wave-nya otomatis mendapatkan <strong>Tiket Playoff</strong>.
+                                            Setelah seluruh Wave tuntas, diberlakukan <strong>jeda 1 hari</strong> sebelum ke-10 pemenang Wave
+                                            bertarung di <strong>Playoff (BO3)</strong>, <strong>Semifinal (BO5)</strong>, dan <strong>Grand Final (BO7)</strong>.
                                         </p>
                                         <div class="bg-gray-10 p-4 rounded-4 mb-4">
                                             <p class="fs-16 fw-semibold text-black mb-1">

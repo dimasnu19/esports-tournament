@@ -44,6 +44,12 @@
                         class="text-white fs-15 fw-semibold link-effect {{ request()->routeIs('leaderboard') ? 'text-decoration-underline' : '' }}">
                         Leaderboard
                     </a>
+                    @auth
+                        <a href="{{ route('history') }}"
+                            class="text-white fs-15 fw-semibold link-effect {{ request()->routeIs('history') ? 'text-decoration-underline' : '' }}">
+                            Riwayat Event
+                        </a>
+                    @endauth
                 </nav>
 
                 <!-- Logo Mobile & Akses Cepat -->
@@ -72,6 +78,12 @@
                     </a>
 
                     @auth
+                        <a href="{{ route('history') }}"
+                            class="border-white tolly-icon-hover rounded-pill d-center gap-2 fw-bold text-white fs-14 h-40px px-3"
+                            title="Riwayat Event & Title Juara">
+                            <i class="fa-solid fa-medal"></i>
+                            Riwayat
+                        </a>
                         <a href="{{ route('dashboard') }}"
                             class="border-white tolly-icon-hover rounded-pill d-center gap-2 fw-bold text-white fs-14 h-40px px-3">
                             <i class="fa-solid fa-gauge-high"></i>

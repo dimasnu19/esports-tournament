@@ -74,6 +74,11 @@
                             </li>
                             @auth
                                 <li>
+                                    <a href="{{ route('history') }}" class="text-white opacity-75 fw-light link-effect">
+                                        Riwayat Event & Title
+                                    </a>
+                                </li>
+                                <li>
                                     <a href="{{ route('dashboard') }}" class="text-white opacity-75 fw-light link-effect">
                                         Dashboard Saya
                                     </a>

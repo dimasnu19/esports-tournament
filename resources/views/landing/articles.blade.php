@@ -9,7 +9,7 @@
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
-                    Artikel & Berita E-Sports
+                    Artikel &amp; Berita Mobile Legends
                 </h2>
                 <ul class="breadcrumb align-items-center justify-content-center flex-wrap gap-3">
                     <li>
@@ -111,27 +111,27 @@
                             @php
                                 $fallbackArticles = [
                                     [
-                                        'title' => 'Jadwal Resmi & Format Single Elimination Arena Cup 2026',
+                                        'title' => 'Regulasi Sistem 10 Wave (10 Tim/Wave, BO1) & Tiket Playoff MLBB',
                                         'author' => 'Panitia Arena',
                                         'date' => '12 April 2026',
                                         'img' => 'assets/landing/img/inner/blog-detail-big1.jpg',
-                                        'excerpt' => 'Babak penyisihan untuk seluruh divisi resmi dimulai pekan ini menggunakan sistem Single Elimination otomatis lengkap dengan mekanisme bye dan perebutan juara ketiga.',
+                                        'excerpt' => 'Setiap event turnamen Mobile Legends: Bang Bang dibagi ke dalam 10 Wave berisi masing-masing 10 tim dengan skema Best of 1 (BO1). Juara dari tiap wave otomatis mengamankan 1 tiket menuju babak Playoff.',
                                         'delay' => '.4s',
                                     ],
                                     [
-                                        'title' => 'Panduan Pembentukan Tim, Undangan Anggota & Kunci Roster',
+                                        'title' => 'Aturan Jeda 1 Hari & Skema Playoff BO3, Semifinal BO5, Final BO7',
                                         'author' => 'Admin Turnamen',
                                         'date' => '08 April 2026',
                                         'img' => 'assets/landing/img/inner/blog-detail-big2.jpg',
-                                        'excerpt' => 'Setiap peserta hanya dapat bergabung dalam satu tim aktif. Pelajari tata cara mengundang rekan satu tim dan syarat jumlah anggota sesuai ketentuan team_size masing-masing game.',
+                                        'excerpt' => 'Setelah 10 pemenang wave terpilih, pertandingan diliburkan 1 hari sebelum memasuki Playoff (BO3), Semifinal (BO5), hingga partai puncak Grand Final dengan skema Best of 7 (BO7).',
                                         'delay' => '.6s',
                                     ],
                                     [
-                                        'title' => 'Ketentuan Diskualifikasi, Walkover (WO) & Podium Juara',
+                                        'title' => 'Ketentuan Roster 5 Pemain MLBB, Walkover (WO) & Title Podium',
                                         'author' => 'Koordinator Pertandingan',
                                         'date' => '02 April 2026',
                                         'img' => 'assets/landing/img/inner/blog-detail-big3.png',
-                                        'excerpt' => 'Pelanggaran aturan akan berakibat diskualifikasi tim. Jika turnamen sedang berjalan, lawan otomatis menang secara Walkover (WO) dan langsung melaju ke ronde berikutnya.',
+                                        'excerpt' => 'Setiap tim wajib memiliki 5 anggota berstatus accepted. Pemenang Juara 1, 2, dan 3 pada setiap event selesai otomatis memperoleh Title resmi pada riwayat akun masing-masing.',
                                         'delay' => '.8s',
                                     ],
                                 ];
@@ -261,7 +261,7 @@
                                                     </div>
                                                     <div>
                                                         <span class="fs-15 fw-semibold text-black d-block">{{ \Illuminate\Support\Str::limit($ot->name, 22) }}</span>
-                                                        <span class="fs-12 text-clr">{{ $ot->game->name ?? 'E-Sports' }}</span>
+                                                        <span class="fs-12 text-clr">Mobile Legends: Bang Bang</span>
                                                     </div>
                                                 </div>
                                                 <img src="{{ asset('assets/landing/img/icons/right-arrow.png') }}"

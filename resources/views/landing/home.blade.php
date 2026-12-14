@@ -1,6 +1,6 @@
 @extends('landing.layouts.app')
 
-@section('title', 'Beranda | Arena E-Sports')
+@section('title', 'Beranda Turnamen Mobile Legends | Arena E-Sports')
 
 @section('content')
     <!-- Hero Section Start -->
@@ -9,20 +9,20 @@
         <div class="container">
             <div class="hero-content1 z-1 pt-100 text-center">
                 <p class="fs-20 mb-lg-3 mb-2 text-white heading-font-bhalo wow fadeInUp" data-wow-delay="0.5s">
-                    Platform Resmi Kompetisi, Jadwal, Bracket & Podium Turnamen E-Sports
+                    Portal Resmi Event Turnamen Mobile Legends: Bang Bang (MLBB 5v5)
                 </p>
                 <h2 class="mb-sm-4 mb-3 text-white heading-font-bhalo wow fadeInUp" data-wow-delay="0.7s">
-                    Bangun Timmu. Rebut Juara.
+                    Menangkan Wave. Rebut Juara Playoff.
                 </h2>
 
-                <!-- Form Pencarian Turnamen -->
+                <!-- Form Pencarian Event MLBB -->
                 <div class="search-adjust1 bg-white rounded-pill d-flex align-items-center justify-content-between gap-2 max-w-750 mx-auto p-2 mb-md-5 mb-4 wow fadeInUp"
                     data-wow-delay="0.8s">
                     <form action="{{ route('tournaments') }}" method="GET"
                         class="gap-2 d-flex align-items-center bg-white rounded-pill ps-4 w-100">
                         <i class="fa-solid fa-trophy"></i>
                         <input class="fs-14 w-100 py-2 px-2 border-0" type="text" name="search"
-                            value="{{ request('search') }}" placeholder="Cari nama turnamen atau divisi game...">
+                            value="{{ request('search') }}" placeholder="Cari nama event Mobile Legends...">
                         <div class="d-flex align-items-center gap-xl-4 gap-3 ms-auto">
                             <a href="{{ route('leaderboard') }}"
                                 class="d-flex align-items-center gap-2 text-title fw-medium cursor-pointer text-nowrap">
@@ -38,57 +38,34 @@
                     </form>
                 </div>
 
-                <!-- Kategori Divisi Game -->
+                <!-- Tahapan & Skema Kompetisi MLBB (10 Wave + Playoff BO1/BO3/BO5/BO7) -->
+                @php
+                    $competitionStages = [
+                        ['label' => 'MLBB 5v5', 'img' => 'assets/landing/img/home-1/menu-l1.png', 'url' => route('tournaments'), 'delay' => '0.5s'],
+                        ['label' => '10 Wave (10 Tim)', 'img' => 'assets/landing/img/home-1/menu-l2.png', 'url' => route('tournaments'), 'delay' => '0.6s'],
+                        ['label' => 'Wave BO1', 'img' => 'assets/landing/img/home-1/menu-l3.png', 'url' => route('schedule', ['phase' => 'wave']), 'delay' => '0.7s'],
+                        ['label' => 'Jeda 1 Hari', 'img' => 'assets/landing/img/home-1/menu-l4.png', 'url' => route('schedule'), 'delay' => '0.8s'],
+                        ['label' => 'Playoff BO3 & BO5', 'img' => 'assets/landing/img/home-1/menu-l5.png', 'url' => route('schedule', ['phase' => 'playoff']), 'delay' => '0.9s'],
+                        ['label' => 'Final BO7', 'img' => 'assets/landing/img/home-1/menu-l6.png', 'url' => route('leaderboard'), 'delay' => '1s'],
+                    ];
+                @endphp
                 <div
                     class="hero-menu-wrap flex-wrap max-w-750 mx-auto d-flex justify-content-md-between justify-content-center gap-3 pt-3">
-                    @if (isset($games) && count($games) > 0)
-                        @foreach ($games as $index => $game)
-                            @php
-                                $gameThumb = !empty($game->logo)
-                                    ? asset('storage/' . $game->logo)
-                                    : asset('assets/landing/img/home-1/menu-l' . (($index % 6) + 1) . '.png');
-                            @endphp
-                            <div class="menu-component icon-effect d-flex flex-column gap-2 wow fadeInDown"
-                                data-wow-delay="0.{{ min($index + 5, 9) }}s">
-                                <a href="{{ route('tournaments', ['game' => $game->id]) }}"
-                                    class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white">
-                                    <img width="60" height="60" src="{{ $gameThumb }}" alt="{{ $game->name }}"
-                                        class="rounded-3 icon object-fit-cover">
+                    @foreach ($competitionStages as $stage)
+                        <div class="menu-component icon-effect d-flex flex-column gap-2 wow fadeInDown"
+                            data-wow-delay="{{ $stage['delay'] }}">
+                            <a href="{{ $stage['url'] }}"
+                                class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white">
+                                <img width="60" height="60" src="{{ asset($stage['img']) }}" alt="{{ $stage['label'] }}"
+                                    class="rounded-3 icon">
+                            </a>
+                            <h6 class="text-white pt-1">
+                                <a href="{{ $stage['url'] }}" class="text-white">
+                                    {{ $stage['label'] }}
                                 </a>
-                                <h6 class="text-white pt-1">
-                                    <a href="{{ route('tournaments', ['game' => $game->id]) }}" class="text-white">
-                                        {{ $game->name }}
-                                    </a>
-                                </h6>
-                            </div>
-                        @endforeach
-                    @else
-                        @php
-                            $fallbackGames = [
-                                ['name' => 'Mobile Legends', 'img' => 'assets/landing/img/home-1/menu-l1.png', 'delay' => '0.5s'],
-                                ['name' => 'Valorant', 'img' => 'assets/landing/img/home-1/menu-l2.png', 'delay' => '0.6s'],
-                                ['name' => 'PUBG Mobile', 'img' => 'assets/landing/img/home-1/menu-l3.png', 'delay' => '0.7s'],
-                                ['name' => 'Free Fire', 'img' => 'assets/landing/img/home-1/menu-l4.png', 'delay' => '0.8s'],
-                                ['name' => 'Dota 2', 'img' => 'assets/landing/img/home-1/menu-l5.png', 'delay' => '0.9s'],
-                                ['name' => 'eFootball', 'img' => 'assets/landing/img/home-1/menu-l6.png', 'delay' => '1s'],
-                            ];
-                        @endphp
-                        @foreach ($fallbackGames as $g)
-                            <div class="menu-component icon-effect d-flex flex-column gap-2 wow fadeInDown"
-                                data-wow-delay="{{ $g['delay'] }}">
-                                <a href="{{ route('tournaments', ['search' => $g['name']]) }}"
-                                    class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white">
-                                    <img width="60" height="60" src="{{ asset($g['img']) }}" alt="{{ $g['name'] }}"
-                                        class="rounded-3 icon">
-                                </a>
-                                <h6 class="text-white pt-1">
-                                    <a href="{{ route('tournaments', ['search' => $g['name']]) }}" class="text-white">
-                                        {{ $g['name'] }}
-                                    </a>
-                                </h6>
-                            </div>
-                        @endforeach
-                    @endif
+                            </h6>
+                        </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -98,7 +75,7 @@
             class="hero1-shape-end position-absolute d-sm-block d-none">
     </section>
 
-    <!-- Highlight / Ringkasan Sistem Section Start -->
+    <!-- Highlight / Sistem Event 10 Wave & Playoff Section Start -->
     <section class="offer-section position-relative pt-80 pb-80 fix">
         <div class="container">
             <div class="row g-4">
@@ -109,13 +86,13 @@
                         <div class="cont p-2">
                             <p
                                 class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                Registrasi Gratis (Rp0)
+                                10 Wave &bull; 10 Tim/Wave
                             </p>
                             <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                Open <br>
-                                Registration
+                                Kualifikasi <br>
+                                Wave (BO1)
                             </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Daftarkan Tim Sesuai Team Size</span>
+                            <span class="fs-15 fw-semibold text-black d-block">Juara Tiap Wave Raih Tiket Playoff</span>
                         </div>
                     </div>
                 </a>
@@ -126,12 +103,12 @@
                         <div class="cont p-2">
                             <p
                                 class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                Single Elimination
+                                Jeda 1 Hari &rarr; Playoff
                             </p>
                             <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                Bracket & Jadwal
+                                10 Juara Wave
                             </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Otomatisasi Bagan & Perebutan Juara 3</span>
+                            <span class="fs-15 fw-semibold text-black d-block">Playoff BO3 &bull; Semifinal BO5</span>
                         </div>
                     </div>
                 </a>
@@ -142,13 +119,13 @@
                         <div class="cont p-2">
                             <p
                                 class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                Hall of Fame
+                                Grand Final BO7
                             </p>
                             <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                Podium <br>
-                                Juara 1, 2 & 3
+                                Podium &amp; <br>
+                                Title Juara
                             </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Rekap Hasil & Podium Turnamen Resmi</span>
+                            <span class="fs-15 fw-semibold text-black d-block">Raih Juara 1, 2, 3 &amp; Title Event</span>
                         </div>
                     </div>
                 </a>
@@ -156,20 +133,20 @@
         </div>
     </section>
 
-    <!-- Turnamen Unggulan Section Start -->
+    <!-- Event Turnamen Mobile Legends Unggulan Section Start -->
     <section class="restaurant-section position-relative pb-80 fix">
         <div class="container">
             <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-30 pb-xl-0 pb-2">
                 <div class="section-title-style1 wow fadeInRight" data-wow-delay="0.5s">
                     <div class="d-flex flex-column gap-2">
                         <h3 class="white-clr text-black fs-30 lh-1 fw-semibold">
-                            Turnamen Unggulan & Akan Datang
+                            Event Mobile Legends Unggulan
                         </h3>
                         <span class="w-32px section-badge1"></span>
                     </div>
                 </div>
                 <a href="{{ route('tournaments') }}" class="theme-btn btn-outline-blak heading-font">
-                    Lihat Semua Turnamen <i class="fa-solid fa-arrow-right"></i>
+                    Lihat Semua Event <i class="fa-solid fa-arrow-right"></i>
                 </a>
             </div>
 
@@ -194,6 +171,7 @@
                                 ? \Carbon\Carbon::parse($tour->registration_deadline)->translatedFormat('d M Y')
                                 : '-';
                             $approvedCount = $tour->approved_teams_count ?? 0;
+                            $maxTeams = $tour->max_teams ?: 100;
                         @endphp
                         <div class="col-sm-6 col-lg-4 col-xl-3">
                             <div class="restaurant-card position-relative border card-scale h-100 rounded-12 wow fadeInUp"
@@ -209,7 +187,7 @@
                                 <div
                                     class="position-absolute z-1 top-0 mt-xxl-4 mt-3 badge-offer bg-gradient fs-12 py-1 lh-base px-2 text-white heading-font fw-500 d-inline-flex align-items-center gap-1">
                                     <img src="{{ asset('assets/landing/img/icons/badge-off.svg') }}" alt="prize">
-                                    {{ \Illuminate\Support\Str::limit($tour->prize_info ?: 'Trophy & Sertifikat', 26) }}
+                                    {{ \Illuminate\Support\Str::limit($tour->prize_info ?: 'Trophy & Hadiah Utama', 26) }}
                                 </div>
                                 <div class="cont py-3 px-xxl-4 px-3">
                                     <div class="d-flex gap-2 align-items-center mb-1">
@@ -218,7 +196,7 @@
                                                 <i class="fa-solid fa-users"></i>
                                             </div>
                                             <span>
-                                                <span class="text-black">{{ $approvedCount }}</span>/{{ $tour->max_teams }} Tim
+                                                <span class="text-black">{{ $approvedCount }}</span>/{{ $maxTeams }} Tim
                                             </span>
                                         </div>
                                         <span
@@ -232,8 +210,8 @@
                                             {{ $tour->name }}
                                         </a>
                                     </h6>
-                                    <p class="d-block text-clr fs-15 mb-2 lh-1">
-                                        {{ $tour->game->name ?? 'E-Sports' }} &bull; {{ $tour->game->team_size ?? 5 }}v{{ $tour->game->team_size ?? 5 }}
+                                    <p class="d-block text-clr fs-14 mb-2 lh-base">
+                                        Mobile Legends: Bang Bang &bull; 10 Wave (10 Tim/Wave)
                                     </p>
                                     <div class="d-flex align-items-center gap-2 fs-14 text-clr">
                                         <i class="fa-regular fa-clock"></i> Batas Daftar: {{ $deadline }}
@@ -243,50 +221,50 @@
                         </div>
                     @endforeach
                 @else
-                    <!-- Data Fallback jika tabel tournaments belum terisi -->
+                    <!-- Data Fallback Event Mobile Legends (Berbeda Nama, Prize Pool & Tanggal) -->
                     @php
                         $fallbackTournaments = [
                             [
                                 'name' => 'Arena MLBB Championship S4',
-                                'game' => 'Mobile Legends • 5v5',
+                                'format' => 'MLBB 5v5 • 10 Wave (10 Tim/Wave)',
                                 'status' => 'Open Registration',
-                                'prize' => 'Rp 15.000.000',
-                                'slot' => '12/16 Tim',
+                                'prize' => 'Prize Pool Rp 15.000.000',
+                                'slot' => '74/100 Tim',
                                 'date' => '20 Mei 2026',
                                 'deadline' => '18 Mei 2026',
                                 'img' => 'assets/landing/img/home-1/restaurant-thumb1.jpg',
                                 'delay' => '0.3s',
                             ],
                             [
-                                'name' => 'Valorant Campus Showdown',
-                                'game' => 'Valorant • 5v5',
+                                'name' => 'MLBB Campus Masters 2026',
+                                'format' => 'MLBB 5v5 • Fase Playoff 10 Wave',
                                 'status' => 'Sedang Berlangsung',
-                                'prize' => 'Rp 10.000.000',
-                                'slot' => '16/16 Tim',
-                                'date' => '18 Mei 2026',
-                                'deadline' => '15 Mei 2026',
+                                'prize' => 'Prize Pool Rp 10.000.000',
+                                'slot' => '100/100 Tim',
+                                'date' => '12 Mei 2026',
+                                'deadline' => '10 Mei 2026',
                                 'img' => 'assets/landing/img/home-1/restaurant-thumb2.jpg',
                                 'delay' => '0.5s',
                             ],
                             [
-                                'name' => 'PUBGM Squad Battle',
-                                'game' => 'PUBG Mobile • 4v4',
+                                'name' => 'Nusantara MLBB Open Cup',
+                                'format' => 'MLBB 5v5 • 10 Wave (10 Tim/Wave)',
                                 'status' => 'Open Registration',
-                                'prize' => 'Rp 12.500.000',
-                                'slot' => '8/16 Tim',
-                                'date' => '25 Mei 2026',
-                                'deadline' => '22 Mei 2026',
+                                'prize' => 'Prize Pool Rp 20.000.000',
+                                'slot' => '40/100 Tim',
+                                'date' => '05 Jun 2026',
+                                'deadline' => '02 Jun 2026',
                                 'img' => 'assets/landing/img/home-1/restaurant-thumb3.jpg',
                                 'delay' => '0.6s',
                             ],
                             [
-                                'name' => 'eFootball Solo Cup',
-                                'game' => 'eFootball • 1v1',
+                                'name' => 'Golden Ticket MLBB Invitational',
+                                'format' => 'MLBB 5v5 • 10 Wave (10 Tim/Wave)',
                                 'status' => 'Open Registration',
-                                'prize' => 'Rp 5.000.000',
-                                'slot' => '10/32 Tim',
-                                'date' => '01 Jun 2026',
-                                'deadline' => '29 Mei 2026',
+                                'prize' => 'Prize Pool Rp 8.000.000',
+                                'slot' => '52/100 Tim',
+                                'date' => '18 Jun 2026',
+                                'deadline' => '15 Jun 2026',
                                 'img' => 'assets/landing/img/home-1/restaurant-thumb4.jpg',
                                 'delay' => '0.7s',
                             ],
@@ -329,7 +307,7 @@
                                             {{ $item['name'] }}
                                         </a>
                                     </h6>
-                                    <p class="d-block text-clr fs-15 mb-2 lh-1">{{ $item['game'] }}</p>
+                                    <p class="d-block text-clr fs-14 mb-2 lh-base">{{ $item['format'] }}</p>
                                     <div class="d-flex align-items-center gap-2 fs-14 text-clr">
                                         <i class="fa-regular fa-clock"></i> Batas Daftar: {{ $item['deadline'] }}
                                     </div>
@@ -342,14 +320,14 @@
         </div>
     </section>
 
-    <!-- Jadwal Pertandingan Terdekat Slider Section Start -->
+    <!-- Jadwal Pertandingan Wave & Playoff Slider Section Start -->
     <section class="restaurant-section position-relative pb-80 fix">
         <div class="container">
             <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-30 pb-xl-0 pb-2">
                 <div class="section-title-style1">
                     <div class="d-flex flex-column gap-2">
                         <h3 class="wow fadeInRight white-clr text-black fs-30 lh-1 fw-semibold" data-wow-delay=".3s">
-                            Jadwal Pertandingan Terdekat
+                            Jadwal Pertandingan Wave &amp; Playoff
                         </h3>
                         <span class="w-32px section-badge1"></span>
                     </div>
@@ -380,12 +358,10 @@
                                 $matchThumb = asset(
                                     'assets/landing/img/home-1/super-deals' . (($index % 3) + 1) . '.jpg',
                                 );
-                                $typeLabels = [
-                                    'regular' => 'Ronde ' . $match->round,
-                                    'third_place' => 'Perebutan Juara 3',
-                                    'final' => 'Grand Final',
+                                $fmt = $match->format_meta ?? [
+                                    'stage_label' => 'Playoff Ronde ' . ($match->round ?? 1),
+                                    'bo_label' => 'Best of 3 (BO3)',
                                 ];
-                                $stageLabel = $typeLabels[$match->match_type] ?? ('Ronde ' . $match->round);
                             @endphp
                             <div class="swiper-slide">
                                 <div class="restaurant-card position-relative border card-scale h-100 rounded-12 wow fadeInUp"
@@ -396,13 +372,13 @@
                                         <div
                                             class="position-absolute start-0 bottom-0 mb-xxl-3 mb-2 ms-xxl-4 ms-xl-3 ms-2 top-badge bg6 fs-10 rounded-1 py-1 lh-base px-2 text-white heading-font fw-500 d-inline-flex align-items-center gap-1 z-1">
                                             <img src="{{ asset('assets/landing/img/icons/top-badge.svg') }}" alt="badge">
-                                            Single Elimination
+                                            {{ $fmt['bo_label'] }}
                                         </div>
                                     </div>
                                     <div
                                         class="position-absolute z-1 top-0 mt-xxl-4 mt-3 badge-offer bg-gradient fs-12 py-1 lh-base px-2 text-white heading-font fw-500 d-inline-flex align-items-center gap-1">
                                         <img src="{{ asset('assets/landing/img/icons/badge-off.svg') }}" alt="stage">
-                                        {{ $stageLabel }}
+                                        {{ $fmt['stage_label'] }}
                                     </div>
                                     <div class="cont py-3 px-xxl-4 px-3">
                                         <div class="d-flex gap-2 align-items-center mb-1">
@@ -424,11 +400,11 @@
                                             </a>
                                         </h6>
                                         <p class="d-block text-clr fs-15 mb-2 lh-1">
-                                            {{ $match->tournament->name ?? 'Turnamen E-Sports' }}
+                                            {{ $match->tournament->name ?? 'Event Mobile Legends' }}
                                         </p>
                                         <div class="d-flex align-items-center gap-2 fs-14 text-clr">
                                             <i class="fa-solid fa-gamepad"></i>
-                                            {{ $match->tournament->game->name ?? 'E-Sports Division' }}
+                                            Mobile Legends: Bang Bang (5v5)
                                         </div>
                                     </div>
                                 </div>
@@ -438,29 +414,29 @@
                         @php
                             $fallbackMatches = [
                                 [
-                                    'teams' => 'EVOS Glory vs RRQ Hoshi',
-                                    'stage' => 'Ronde 2',
-                                    'time' => '22 Mei 2026 • 19:00 WIB',
+                                    'teams' => 'RRQ Academy vs ONIC Prodigy',
+                                    'stage' => 'Wave 1 (Perebutan Tiket Playoff)',
+                                    'bo' => 'Best of 1 (BO1)',
+                                    'time' => '20 Mei 2026 • 19:00 WIB',
                                     'tour' => 'Arena MLBB Championship S4',
-                                    'game' => 'Mobile Legends',
                                     'img' => 'assets/landing/img/home-1/super-deals1.jpg',
                                     'delay' => '0.3s',
                                 ],
                                 [
-                                    'teams' => 'BOOM Esports vs Alter Ego',
-                                    'stage' => 'Perebutan Juara 3',
-                                    'time' => '23 Mei 2026 • 17:00 WIB',
-                                    'tour' => 'Valorant Campus Showdown',
-                                    'game' => 'Valorant',
+                                    'teams' => 'EVOS Legends ID vs Alter Ego X',
+                                    'stage' => 'Semifinal Playoff',
+                                    'bo' => 'Best of 5 (BO5)',
+                                    'time' => '22 Mei 2026 • 17:00 WIB',
+                                    'tour' => 'MLBB Campus Masters 2026',
                                     'img' => 'assets/landing/img/home-1/super-deals2.jpg',
                                     'delay' => '0.4s',
                                 ],
                                 [
-                                    'teams' => 'ONIC Esports vs Bigetron Alpha',
+                                    'teams' => 'Bigetron Alpha vs Geek Fam ID',
                                     'stage' => 'Grand Final',
-                                    'time' => '24 Mei 2026 • 20:00 WIB',
-                                    'tour' => 'Arena MLBB Championship S4',
-                                    'game' => 'Mobile Legends',
+                                    'bo' => 'Best of 7 (BO7)',
+                                    'time' => '23 Mei 2026 • 19:30 WIB',
+                                    'tour' => 'MLBB Campus Masters 2026',
                                     'img' => 'assets/landing/img/home-1/super-deals3.jpg',
                                     'delay' => '0.5s',
                                 ],
@@ -475,7 +451,7 @@
                                         <div
                                             class="position-absolute start-0 bottom-0 mb-xxl-3 mb-2 ms-xxl-4 ms-xl-3 ms-2 top-badge bg6 fs-10 rounded-1 py-1 lh-base px-2 text-white heading-font fw-500 d-inline-flex align-items-center gap-1 z-1">
                                             <img src="{{ asset('assets/landing/img/icons/top-badge.svg') }}" alt="badge">
-                                            Single Elimination
+                                            {{ $fm['bo'] }}
                                         </div>
                                     </div>
                                     <div
@@ -504,7 +480,7 @@
                                         </h6>
                                         <p class="d-block text-clr fs-15 mb-2 lh-1">{{ $fm['tour'] }}</p>
                                         <div class="d-flex align-items-center gap-2 fs-14 text-clr">
-                                            <i class="fa-solid fa-gamepad"></i> {{ $fm['game'] }}
+                                            <i class="fa-solid fa-gamepad"></i> Mobile Legends: Bang Bang (5v5)
                                         </div>
                                     </div>
                                 </div>
@@ -516,14 +492,14 @@
         </div>
     </section>
 
-    <!-- Artikel Terbaru Section Start (PRD FR-06) -->
+    <!-- Artikel Terbaru Section Start -->
     <section class="blog-section section-bg2 pt-80 pb-80">
         <div class="container">
             <div class="d-flex align-items-end justify-content-between gap-3 flex-wrap mb-40">
                 <div class="section-title-style1">
                     <div class="d-flex flex-column gap-2">
                         <h3 class="wow fadeInUp white-clr text-black fs-30 lh-1 fw-semibold" data-wow-delay=".3s">
-                            Artikel & Pengumuman Terbaru
+                            Artikel &amp; Pengumuman Event MLBB
                         </h3>
                         <span class="w-32px section-badge1"></span>
                     </div>
@@ -576,19 +552,19 @@
                     @php
                         $fallbackArticles = [
                             [
-                                'title' => 'Jadwal Resmi & Format Single Elimination Arena Cup 2026',
+                                'title' => 'Regulasi Sistem 10 Wave (10 Tim/Wave, BO1) & Perebutan Tiket Playoff MLBB',
                                 'date' => '12 Apr 2026 / Panitia Arena',
                                 'img' => 'assets/landing/img/home-1/blog1.png',
                                 'delay' => '.4s',
                             ],
                             [
-                                'title' => 'Panduan Pembentukan Tim & Verifikasi Roster Kapten',
-                                'date' => '08 Apr 2026 / Admin',
+                                'title' => 'Jadwal Jeda 1 Hari & Skema Playoff BO3, Semifinal BO5, hingga Grand Final BO7',
+                                'date' => '08 Apr 2026 / Admin Turnamen',
                                 'img' => 'assets/landing/img/home-1/blog2.jpg',
                                 'delay' => '.6s',
                             ],
                             [
-                                'title' => 'Aturan Walkover (WO), Diskualifikasi & Perebutan Juara 3',
+                                'title' => 'Panduan Roster 5 Pemain MLBB, Walkover (WO), dan Title Podium Event',
                                 'date' => '02 Apr 2026 / Panitia Arena',
                                 'img' => 'assets/landing/img/home-1/blog3.jpg',
                                 'delay' => '.8s',

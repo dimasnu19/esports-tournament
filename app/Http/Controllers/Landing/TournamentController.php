@@ -4,23 +4,24 @@ namespace App\Http\Controllers\Landing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Landing\Concerns\InteractsWithEsportsSchema;
+use App\Services\EventHistoryService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class TournamentController extends Controller
 {
     use InteractsWithEsportsSchema;
 
+    public function __construct(
+        protected EventHistoryService $historyService
+    ) {}
+
     /**
-     * Menampilkan daftar turnamen publik (selain status draft).
+     * Menampilkan daftar event turnamen Mobile Legends: Bang Bang publik (selain status draft).
      */
     public function index(Request $request)
     {
         $tournaments = collect();
-        $games = collect();
-
-        if ($this->hasModelTable(\App\Models\Game::class, 'games')) {
-            $games = \App\Models\Game::orderBy('name')->get();
-        }
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $query = \App\Models\Tournament::with('game')
@@ -33,39 +34,42 @@ class TournamentController extends Controller
                 $search = $request->search;
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                        ->orWhereHas('game', function ($gq) use ($search) {
-                            $gq->where('name', 'like', "%{$search}%");
-                        });
+                        ->orWhere('prize_info', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
                 });
-            }
-
-            if ($request->filled('game')) {
-                $query->where('game_id', $request->game);
             }
 
             if ($request->filled('status')) {
                 $query->where('status', $request->status);
             }
 
-            $tournaments = $query->orderByRaw("FIELD(status, 'open', 'ongoing', 'closed', 'completed')")
-                ->orderBy('start_date')
-                ->paginate(8)
-                ->withQueryString();
+            if ($request->query('sort') === 'newest') {
+                $query->orderByDesc('created_at');
+            } else {
+                $query->orderByRaw("FIELD(status, 'open', 'ongoing', 'closed', 'completed')")
+                    ->orderBy('start_date');
+            }
+
+            $tournaments = $query->paginate(8)->withQueryString();
         }
 
-        return view('landing.tournaments', compact('tournaments', 'games'));
+        return view('landing.tournaments', compact('tournaments'));
     }
 
     /**
-     * Menampilkan detail turnamen, tim lolos (approved), dan bracket jika sudah dipublikasikan.
+     * Menampilkan detail event MLBB, pembagian 10 Wave (10 tim/wave, BO1), dan bracket Playoff (BO3/BO5/BO7).
      */
     public function show($id)
     {
         $tournament = null;
         $approvedRegistrations = collect();
+        $waves = collect();
+        $waveMatchesByWave = collect();
         $matchesByRound = collect();
+        $maxPlayoffRound = null;
         $thirdPlaceMatch = null;
         $finalMatch = null;
+        $userTournamentEntry = null;
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $relations = ['game', 'registrations' => function ($q) {
@@ -77,6 +81,7 @@ class TournamentController extends Controller
                 ->findOrFail($id);
 
             $approvedRegistrations = $tournament->registrations ?? collect();
+            $allMatches = collect();
 
             if ($tournament->is_bracket_published && ($matchModel = $this->resolveMatchModel())) {
                 $allMatches = $matchModel::with(['team1', 'team2', 'winner'])
@@ -85,12 +90,44 @@ class TournamentController extends Controller
                     ->orderBy('match_number')
                     ->get();
 
-                $thirdPlaceMatch = $allMatches->firstWhere('match_type', 'third_place');
-                $finalMatch = $allMatches->firstWhere('match_type', 'final');
+                $waveMatches = $allMatches->filter(
+                    fn ($m) => !empty($m->wave_number) || (($m->stage ?? null) === 'wave')
+                );
+                $playoffMatches = $allMatches->reject(
+                    fn ($m) => !empty($m->wave_number) || (($m->stage ?? null) === 'wave')
+                );
 
-                $matchesByRound = $allMatches
-                    ->where('match_type', '!=', 'third_place')
+                $thirdPlaceMatch = $playoffMatches->firstWhere('match_type', 'third_place');
+                $finalMatch = $playoffMatches->firstWhere('match_type', 'final');
+
+                $mainPlayoffMatches = $playoffMatches->where('match_type', '!=', 'third_place');
+                $maxPlayoffRound = $mainPlayoffMatches->max('round');
+
+                $matchesByRound = $mainPlayoffMatches
+                    ->map(function ($match) use ($maxPlayoffRound) {
+                        $match->format_meta = $this->resolveMatchFormat($match, $maxPlayoffRound ? (int) $maxPlayoffRound : null);
+
+                        return $match;
+                    })
                     ->groupBy('round');
+
+                if ($thirdPlaceMatch) {
+                    $thirdPlaceMatch->format_meta = $this->resolveMatchFormat($thirdPlaceMatch, $maxPlayoffRound ? (int) $maxPlayoffRound : null);
+                }
+
+                $waveMatchesByWave = $waveMatches
+                    ->map(function ($match) {
+                        $match->format_meta = $this->resolveMatchFormat($match);
+
+                        return $match;
+                    })
+                    ->groupBy(fn ($m) => (int) ($m->wave_number ?? 1));
+            }
+
+            $waves = $this->buildEventWaves($approvedRegistrations, $allMatches);
+
+            if (Auth::check()) {
+                $userTournamentEntry = $this->historyService->getUserTournamentEntry((int) Auth::id(), (int) $tournament->id);
             }
         } else {
             abort(404);
@@ -99,9 +136,13 @@ class TournamentController extends Controller
         return view('landing.tournament-detail', compact(
             'tournament',
             'approvedRegistrations',
+            'waves',
+            'waveMatchesByWave',
             'matchesByRound',
+            'maxPlayoffRound',
             'thirdPlaceMatch',
-            'finalMatch'
+            'finalMatch',
+            'userTournamentEntry'
         ));
     }
 }

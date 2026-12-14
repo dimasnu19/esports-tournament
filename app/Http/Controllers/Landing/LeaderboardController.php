@@ -11,17 +11,12 @@ class LeaderboardController extends Controller
     use InteractsWithEsportsSchema;
 
     /**
-     * Menampilkan podium Juara 1, 2, dan 3 dari setiap turnamen yang telah selesai (status = completed).
+     * Menampilkan podium Juara 1, 2, dan 3 dari setiap Event Mobile Legends yang telah selesai.
      */
     public function index(Request $request)
     {
         $podiums = collect();
         $completedTournaments = collect();
-        $games = collect();
-
-        if ($this->hasModelTable(\App\Models\Game::class, 'games')) {
-            $games = \App\Models\Game::orderBy('name')->get();
-        }
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $completedTournaments = \App\Models\Tournament::with('game')
@@ -32,7 +27,7 @@ class LeaderboardController extends Controller
             $relations = ['game'];
             $hasMatchesRelation = method_exists(\App\Models\Tournament::class, 'matches');
             if ($hasMatchesRelation) {
-                $relations = ['game', 'matches.team1', 'matches.team2', 'matches.winner'];
+                $relations = ['game', 'matches.team1.captain', 'matches.team2.captain', 'matches.winner.captain'];
             }
 
             $query = \App\Models\Tournament::with($relations)
@@ -40,10 +35,6 @@ class LeaderboardController extends Controller
 
             if ($request->filled('tournament')) {
                 $query->where('id', $request->tournament);
-            }
-
-            if ($request->filled('game')) {
-                $query->where('game_id', $request->game);
             }
 
             if ($request->filled('search')) {
@@ -57,7 +48,7 @@ class LeaderboardController extends Controller
                 $matches = $hasMatchesRelation ? $tour->matches : collect();
 
                 if ($matches->isEmpty() && ($matchModel = $this->resolveMatchModel())) {
-                    $matches = $matchModel::with(['team1', 'team2', 'winner'])
+                    $matches = $matchModel::with(['team1.captain', 'team2.captain', 'winner.captain'])
                         ->where('tournament_id', $tour->id)
                         ->get();
                 }
@@ -85,6 +76,6 @@ class LeaderboardController extends Controller
             });
         }
 
-        return view('landing.leaderboard', compact('podiums', 'completedTournaments', 'games'));
+        return view('landing.leaderboard', compact('podiums', 'completedTournaments'));
     }
 }

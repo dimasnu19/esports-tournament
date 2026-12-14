@@ -9,7 +9,7 @@
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
-                    Leaderboard Podium Juara 1, 2 & 3
+                    Leaderboard Podium Event Mobile Legends
                 </h2>
                 <ul class="breadcrumb align-items-center justify-content-center flex-wrap gap-3">
                     <li>
@@ -35,35 +35,22 @@
     <!-- Leaderboard Podium Section Start -->
     <section class="teams-section fix section-padding position-relative">
         <div class="container">
-            <!-- Filter Turnamen Selesai & Game -->
+            <!-- Filter Event MLBB Selesai -->
             <div class="details-common-box white-bg rounded-4 mb-5 wow fadeInUp" data-wow-delay=".2s">
                 <form action="{{ route('leaderboard') }}" method="GET" class="row g-3 align-items-center">
-                    <div class="col-lg-4 col-md-6">
+                    <div class="col-lg-5 col-md-6">
                         <div class="search-area bg-gray-10 rounded-pill d-flex align-items-center py-2 px-3">
                             <input type="text" name="search" value="{{ request('search') }}"
-                                placeholder="Cari nama turnamen..." class="w-100 border-0 bg-transparent">
+                                placeholder="Cari nama event Mobile Legends..." class="w-100 border-0 bg-transparent">
                             <button type="submit" class="border-0 bg-transparent">
                                 <i class="fa-solid fa-magnifying-glass"></i>
                             </button>
                         </div>
                     </div>
-                    <div class="col-lg-3 col-md-6">
-                        <select name="game"
-                            class="form-select bg-gray-10 rounded-pill py-2 px-4 border-0 fs-16 text-clr">
-                            <option value="">Semua Divisi Game</option>
-                            @if (isset($games) && count($games) > 0)
-                                @foreach ($games as $game)
-                                    <option value="{{ $game->id }}" {{ request('game') == $game->id ? 'selected' : '' }}>
-                                        {{ $game->name }}
-                                    </option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="col-lg-3 col-md-6">
+                    <div class="col-lg-5 col-md-6">
                         <select name="tournament"
                             class="form-select bg-gray-10 rounded-pill py-2 px-4 border-0 fs-16 text-clr">
-                            <option value="">Semua Turnamen Selesai</option>
+                            <option value="">Semua Event MLBB Selesai</option>
                             @if (isset($completedTournaments) && count($completedTournaments) > 0)
                                 @foreach ($completedTournaments as $ct)
                                     <option value="{{ $ct->id }}" {{ request('tournament') == $ct->id ? 'selected' : '' }}>
@@ -73,7 +60,7 @@
                             @endif
                         </select>
                     </div>
-                    <div class="col-lg-2 col-md-6 d-flex gap-2 justify-content-lg-end">
+                    <div class="col-lg-2 col-md-12 d-flex gap-2 justify-content-lg-end">
                         <button type="submit"
                             class="theme-btn fw-normal text-capitalize rounded-pill fs-16 w-100 justify-content-center">
                             Filter
@@ -121,7 +108,7 @@
                         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3 border-bottom">
                             <div>
                                 <span class="fs-14 theme-clr fw-semibold text-uppercase d-block">
-                                    {{ $tour->game->name ?? 'E-Sports' }} &bull; Selesai
+                                    Mobile Legends: Bang Bang &bull; 10 Wave + Playoff Selesai
                                 </span>
                                 <h3 class="text-black fw-semibold mb-0">
                                     <a href="{{ route('tournaments.show', $tour->id) }}" class="text-black link-effect">
@@ -168,9 +155,19 @@
                                                 <h5 class="heading-font-cormorant mb-1 fw-bold text-black">
                                                     {{ $team->name ?? 'Belum Ditentukan' }}
                                                 </h5>
-                                                <span class="body-font fs-14 d-block text-clr">
-                                                    {{ $tour->game->name ?? 'E-Sports Division' }}
+                                                <span class="body-font fs-13 d-block theme-clr fw-semibold mb-1">
+                                                    Title: {{ $place['rank'] }} &mdash; {{ \Illuminate\Support\Str::limit($tour->name, 26) }}
                                                 </span>
+                                                @if (!empty($team?->captain))
+                                                    <a href="{{ route('player.history', $team->captain->nickname ?: $team->captain->id) }}"
+                                                        class="body-font fs-12 d-inline-block text-clr text-decoration-underline">
+                                                        Kapten: {{ $team->captain->nickname ?? $team->captain->name }} (Riwayat)
+                                                    </a>
+                                                @else
+                                                    <span class="body-font fs-13 d-block text-clr">
+                                                        {{ $tour->game->name ?? 'E-Sports Division' }}
+                                                    </span>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>
@@ -183,7 +180,7 @@
                                 @if ($podium->final_match)
                                     <div class="col-md-6">
                                         <div class="bg-gray-10 rounded-3 p-3 d-flex align-items-center justify-content-between">
-                                            <span class="fs-14 fw-semibold text-black">Skor Grand Final:</span>
+                                            <span class="fs-14 fw-semibold text-black">Skor Grand Final (BO7):</span>
                                             <span class="fs-14 text-clr fw-semibold">
                                                 {{ $podium->final_match->team1->name ?? 'Tim 1' }}
                                                 ({{ $podium->final_match->score1 ?? 0 }} - {{ $podium->final_match->score2 ?? 0 }})
@@ -195,7 +192,7 @@
                                 @if ($podium->third_match)
                                     <div class="col-md-6">
                                         <div class="bg-gray-10 rounded-3 p-3 d-flex align-items-center justify-content-between">
-                                            <span class="fs-14 fw-semibold text-black">Skor Juara 3:</span>
+                                            <span class="fs-14 fw-semibold text-black">Skor Juara 3 (BO5):</span>
                                             <span class="fs-14 text-clr fw-semibold">
                                                 {{ $podium->third_match->team1->name ?? 'Tim 1' }}
                                                 ({{ $podium->third_match->score1 ?? 0 }} - {{ $podium->third_match->score2 ?? 0 }})
@@ -208,7 +205,7 @@
                         @endif
                     </div>
                 @endforeach
-            @elseif (request()->filled('search') || request()->filled('game') || request()->filled('tournament'))
+            @elseif (request()->filled('search') || request()->filled('tournament'))
                 <div class="details-common-box white-bg rounded-4 text-center py-5">
                     <h4 class="text-black fw-semibold mb-2">Data podium tidak ditemukan</h4>
                     <p class="text-clr fs-16 mb-4">Belum ada turnamen selesai yang sesuai dengan filter Anda.</p>
@@ -305,8 +302,8 @@
                     <table class="table table-hover align-middle mb-0">
                         <thead class="black-bg text-white">
                             <tr>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Turnamen</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Game</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold">Event MLBB</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold">Tanggal</th>
                                 <th class="py-3 px-3 fs-15 fw-semibold">Juara 1</th>
                                 <th class="py-3 px-3 fs-15 fw-semibold">Juara 2</th>
                                 <th class="py-3 px-3 fs-15 fw-semibold">Juara 3</th>
@@ -322,7 +319,9 @@
                                                 {{ $podium->tournament->name }}
                                             </a>
                                         </td>
-                                        <td class="py-3 px-3 text-clr">{{ $podium->tournament->game->name ?? '-' }}</td>
+                                        <td class="py-3 px-3 text-clr">
+                                            {{ $podium->tournament->start_date ? \Carbon\Carbon::parse($podium->tournament->start_date)->translatedFormat('d M Y') : '-' }}
+                                        </td>
                                         <td class="py-3 px-3 fw-semibold theme-clr">
                                             <i class="fa-solid fa-crown me-1"></i>
                                             {{ $podium->champion->name ?? '-' }}
@@ -338,7 +337,7 @@
                             @else
                                 <tr>
                                     <td class="py-3 px-3 fw-semibold text-black">Arena MLBB Championship Season 3</td>
-                                    <td class="py-3 px-3 text-clr">Mobile Legends</td>
+                                    <td class="py-3 px-3 text-clr">10 Apr 2026</td>
                                     <td class="py-3 px-3 fw-semibold theme-clr"><i class="fa-solid fa-crown me-1"></i> EVOS Glory</td>
                                     <td class="py-3 px-3 fw-semibold text-black">RRQ Hoshi</td>
                                     <td class="py-3 px-3 fw-semibold text-clr">ONIC Esports</td>

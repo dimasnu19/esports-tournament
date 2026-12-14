@@ -49,15 +49,15 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if (($user->role ?? 'user') === 'admin' && Route::has('admin.dashboard')) {
-            return redirect()->intended(route('admin.dashboard'));
+        if (($user->role ?? 'user') === 'admin') {
+            return redirect()->intended(
+                Route::has('admin.dashboard') ? route('admin.dashboard') : route('dashboard')
+            );
         }
 
-        if (($user->role ?? 'user') === 'user' && Route::has('user.dashboard')) {
-            return redirect()->intended(route('user.dashboard'));
-        }
-
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(
+            Route::has('user.dashboard') ? route('user.dashboard') : route('history')
+        );
     }
 
     /**
@@ -106,7 +106,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        $targetRoute = Route::has('user.dashboard') ? route('user.dashboard') : route('dashboard');
+        $targetRoute = Route::has('user.dashboard') ? route('user.dashboard') : route('history');
 
         return redirect($targetRoute)->with('success', 'Registrasi berhasil! Selamat datang di Arena E-Sports.');
     }

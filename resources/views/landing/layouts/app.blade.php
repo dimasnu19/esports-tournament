@@ -104,6 +104,14 @@
                             Leaderboard
                         </a>
                     </li>
+                    @auth
+                        <li>
+                            <a href="{{ route('history') }}"
+                                class="border-bottom rounded-1 py-2 pe-3 w-100 d-flex align-items-center justify-content-between">
+                                Riwayat Event & Title
+                            </a>
+                        </li>
+                    @endauth
                 </ul>
 
                 <div class="offcanvas__contact mt-4">
@@ -146,8 +154,13 @@
                     </ul>
                     <div class="header-button mt-4 d-flex flex-column gap-2">
                         @auth
-                            <a href="{{ route('dashboard') }}"
+                            <a href="{{ route('history') }}"
                                 class="theme-btn d-inline-flex text-white justify-content-center align-items-center gap-xxl-2 gap-2 fs-16 rounded-1 fw-500 black-clr overflow-hidden">
+                                Riwayat Event & Title
+                                <i class="fa-solid fa-medal"></i>
+                            </a>
+                            <a href="{{ route('dashboard') }}"
+                                class="theme-btn btn-outline-blak d-inline-flex justify-content-center align-items-center gap-2 fs-16 rounded-1 fw-500">
                                 Dashboard {{ auth()->user()->role === 'admin' ? 'Admin' : 'Peserta' }}
                                 <i class="fa-solid fa-gauge-high"></i>
                             </a>

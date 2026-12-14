@@ -10,18 +10,13 @@ class HomeController extends Controller
     use InteractsWithEsportsSchema;
 
     /**
-     * Menampilkan halaman utama (Beranda) publik.
+     * Menampilkan halaman utama (Beranda) publik khusus Turnamen Mobile Legends: Bang Bang.
      */
     public function index()
     {
-        $games = collect();
         $tournaments = collect();
         $upcomingMatches = collect();
         $latestArticles = collect();
-
-        if ($this->hasModelTable(\App\Models\Game::class, 'games')) {
-            $games = \App\Models\Game::orderBy('name')->take(6)->get();
-        }
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $tournaments = \App\Models\Tournament::with(['game'])
@@ -36,12 +31,18 @@ class HomeController extends Controller
         }
 
         if ($matchModel = $this->resolveMatchModel()) {
-            $upcomingMatches = $matchModel::with(['tournament.game', 'team1', 'team2'])
+            $rawMatches = $matchModel::with(['tournament.game', 'team1', 'team2'])
                 ->where('status', 'scheduled')
                 ->whereNotNull('scheduled_at')
                 ->orderBy('scheduled_at')
                 ->take(6)
                 ->get();
+
+            $upcomingMatches = $rawMatches->map(function ($match) {
+                $match->format_meta = $this->resolveMatchFormat($match);
+
+                return $match;
+            });
         }
 
         if ($this->hasModelTable(\App\Models\Article::class, 'articles')) {
@@ -54,7 +55,6 @@ class HomeController extends Controller
         }
 
         return view('landing.home', compact(
-            'games',
             'tournaments',
             'upcomingMatches',
             'latestArticles'
