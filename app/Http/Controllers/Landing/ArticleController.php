@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Landing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Landing\Concerns\InteractsWithEsportsSchema;
+use App\Support\MlbbRoleGuide;
 use Illuminate\Http\Request;
 
 class ArticleController extends Controller
@@ -18,6 +19,7 @@ class ArticleController extends Controller
         $articles = collect();
         $recentArticles = collect();
         $openTournaments = collect();
+        $roleGuides = MlbbRoleGuide::search($request->input('search'));
 
         if ($this->hasModelTable(\App\Models\Article::class, 'articles')) {
             $query = \App\Models\Article::with('author')
@@ -52,7 +54,7 @@ class ArticleController extends Controller
                 ->get();
         }
 
-        return view('landing.articles', compact('articles', 'recentArticles', 'openTournaments'));
+        return view('landing.articles', compact('articles', 'recentArticles', 'openTournaments', 'roleGuides'));
     }
 
     /**
@@ -64,6 +66,8 @@ class ArticleController extends Controller
         $relatedArticles = collect();
         $recentArticles = collect();
         $openTournaments = collect();
+        $roleGuide = MlbbRoleGuide::findBySlug((string) $slug);
+        $allRoleGuides = MlbbRoleGuide::all();
 
         if ($this->hasModelTable(\App\Models\Article::class, 'articles')) {
             $query = \App\Models\Article::with('author')
@@ -72,7 +76,7 @@ class ArticleController extends Controller
                     $q->where('slug', $slug)->orWhere('id', $slug);
                 });
 
-            $article = ($slug === 'detail') ? $query->first() : $query->firstOrFail();
+            $article = ($slug === 'detail' || $roleGuide !== null) ? $query->first() : $query->firstOrFail();
 
             if ($article) {
                 $relatedArticles = \App\Models\Article::with('author')
@@ -90,7 +94,7 @@ class ArticleController extends Controller
                 ->latest()
                 ->take(3)
                 ->get();
-        } elseif ($slug !== 'detail') {
+        } elseif ($slug !== 'detail' && $roleGuide === null) {
             abort(404);
         }
 
@@ -106,7 +110,9 @@ class ArticleController extends Controller
             'article',
             'relatedArticles',
             'recentArticles',
-            'openTournaments'
+            'openTournaments',
+            'roleGuide',
+            'allRoleGuides'
         ));
     }
 }

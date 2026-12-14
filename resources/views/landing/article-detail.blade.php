@@ -1,18 +1,18 @@
 @extends('landing.layouts.app')
 
-@section('title', ($article->title ?? 'Detail Artikel') . ' | Arena E-Sports')
+@section('title', ($article->title ?? ($roleGuide['title'] ?? 'Detail Artikel')) . ' | Arena E-Sports')
 
 @section('content')
     @php
-        $title = $article->title ?? 'Regulasi Sistem 10 Wave (10 Tim/Wave, BO1) & Skema Playoff MLBB';
+        $title = $article->title ?? ($roleGuide['title'] ?? 'Regulasi Sistem 10 Wave (10 Tim/Wave, BO1) & Skema Playoff MLBB');
         $thumbnail = !empty($article->thumbnail)
             ? asset('storage/' . $article->thumbnail)
             : asset('assets/landing/img/inner/blog-detail-big1.jpg');
-        $authorName = $article->author->name ?? 'Panitia Arena';
+        $authorName = $article->author->name ?? ($roleGuide['author'] ?? 'Panitia Arena');
         $pubDate = $article->published_at ?? ($article->created_at ?? null);
         $publishedDate = $pubDate
             ? \Carbon\Carbon::parse($pubDate)->translatedFormat('d F Y')
-            : '12 April 2026';
+            : ($roleGuide['published_date'] ?? '12 April 2026');
     @endphp
 
     <!-- Hero / Breadcrumb Section Start -->
@@ -61,10 +61,36 @@
                     <div class="same-space40">
                         <div class="blog-single-item pb-xl-3 card-effect white-bg overflow-hidden wow fadeInUp"
                             data-wow-delay=".4s" style="box-shadow: none;">
-                            <div class="thumb d-block mb-4 rounded-4 w-100 overflow-hidden">
-                                <img src="{{ $thumbnail }}" alt="{{ $title }}"
-                                    class="w-100 overflow-hidden rounded-4">
-                            </div>
+                            @if (!empty($roleGuide) && empty($article?->thumbnail))
+                                <div class="mb-4 rounded-4 p-4 p-lg-5 text-white position-relative overflow-hidden"
+                                    style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);">
+                                    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4 position-relative z-1">
+                                        <div class="w-90px h-90px rounded-circle bg-white d-center flex-shrink-0 shadow">
+                                            @include('landing.partials.mlbb-role-icon', [
+                                                'role' => $roleGuide['key'],
+                                                'size' => 58,
+                                                'class' => '',
+                                            ])
+                                        </div>
+                                        <div>
+                                            <span class="theme2-bg text-black fs-13 fw-semibold rounded-pill px-3 py-1 d-inline-block mb-2">
+                                                {{ $roleGuide['short_badge'] }}
+                                            </span>
+                                            <h3 class="text-white fw-bold mb-1 fs-28">
+                                                Role {{ $roleGuide['label'] }} — Mobile Legends: Bang Bang
+                                            </h3>
+                                            <p class="text-white-50 mb-0 fs-15">
+                                                {{ $roleGuide['subtitle'] }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="thumb d-block mb-4 rounded-4 w-100 overflow-hidden">
+                                    <img src="{{ $thumbnail }}" alt="{{ $title }}"
+                                        class="w-100 overflow-hidden rounded-4">
+                                </div>
+                            @endif
 
                             <div class="content">
                                 <!-- Metadata Penulis & Tanggal -->
@@ -92,6 +118,107 @@
                                 <div class="black2-clr fs-16 mb-4">
                                     @if (!empty($article->content))
                                         {!! nl2br(e($article->content)) !!}
+                                    @elseif (!empty($roleGuide))
+                                        <p class="black2-clr fs-16 mb-4">
+                                            {{ $roleGuide['summary'] }}
+                                        </p>
+
+                                        <div class="mb-4">
+                                            <h4 class="text-black fw-semibold mb-3">
+                                                Tugas &amp; Peran Utama {{ $roleGuide['label'] }}
+                                            </h4>
+                                            <ul class="d-flex flex-column gap-2 ps-3 mb-0" style="list-style: disc;">
+                                                @foreach ($roleGuide['duties'] as $duty)
+                                                    <li class="black2-clr fs-15">{{ $duty }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+
+                                        <div class="bg-gray-10 p-4 rounded-4 mb-4">
+                                            <h5 class="text-black fw-semibold mb-2">
+                                                Tipe &amp; Rekomendasi Hero {{ $roleGuide['label'] }}
+                                            </h5>
+                                            <p class="fs-15 text-clr mb-3">
+                                                Kategori: <strong class="text-black">{{ $roleGuide['hero_types'] }}</strong>
+                                            </p>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                @foreach ($roleGuide['hero_examples'] as $hero)
+                                                    <span class="bg-white border rounded-pill px-3 py-1 fs-14 fw-semibold text-black">
+                                                        {{ $hero }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <h4 class="text-black fw-semibold mb-3">
+                                                Indikator Statistik Individu (Evaluasi &amp; Open Recruitment)
+                                            </h4>
+                                            <div class="row g-3">
+                                                @foreach ($roleGuide['stats_focus'] as $stat)
+                                                    <div class="col-md-6">
+                                                        <div class="border rounded-4 p-3 h-100 bg-white">
+                                                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                                                <span class="fw-semibold text-black fs-15">{{ $stat['label'] }}</span>
+                                                                <span class="theme2-bg text-black fs-12 fw-semibold rounded-pill px-2 py-1 text-nowrap">
+                                                                    {{ $stat['target'] }}
+                                                                </span>
+                                                            </div>
+                                                            <p class="fs-14 text-clr mb-0">{{ $stat['desc'] }}</p>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+
+                                        <div class="bg-gray-10 p-4 rounded-4 mb-4">
+                                            <h5 class="text-black fw-semibold mb-3">
+                                                Kriteria Cari Tim / Open Recruitment ({{ $roleGuide['label'] }})
+                                            </h5>
+                                            <ul class="d-flex flex-column gap-2 mb-0 ps-0" style="list-style: none;">
+                                                @foreach ($roleGuide['recruitment_criteria'] as $criteria)
+                                                    <li class="d-flex align-items-start gap-2 fs-15 black2-clr">
+                                                        <i class="fa-solid fa-circle-check text-success mt-1"></i>
+                                                        <span>{{ $criteria }}</span>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+
+                                        @if (!empty($allRoleGuides))
+                                            <div class="border-top pt-4 mt-4">
+                                                <h5 class="text-black fw-semibold mb-3">
+                                                    Jelajahi Role / Posisi MLBB Lainnya
+                                                </h5>
+                                                <div class="row g-3">
+                                                    @foreach ($allRoleGuides as $otherRole)
+                                                        @php
+                                                            $isCurrentRole = $otherRole['slug'] === $roleGuide['slug'];
+                                                        @endphp
+                                                        <div class="col-sm-6 col-md-4">
+                                                            <a href="{{ route('articles.show', $otherRole['slug']) }}"
+                                                                class="d-flex align-items-center gap-3 p-3 rounded-4 border h-100 {{ $isCurrentRole ? 'border-warning bg-light' : 'bg-white' }}">
+                                                                <div class="flex-shrink-0">
+                                                                    @include('landing.partials.mlbb-role-icon', [
+                                                                        'role' => $otherRole['key'],
+                                                                        'size' => 40,
+                                                                        'class' => '',
+                                                                    ])
+                                                                </div>
+                                                                <div>
+                                                                    <span class="d-block fw-semibold text-black fs-15">
+                                                                        {{ $otherRole['label'] }}
+                                                                    </span>
+                                                                    <span class="fs-12 text-clr">
+                                                                        {{ $isCurrentRole ? 'Sedang Dibaca' : 'Baca Panduan' }}
+                                                                    </span>
+                                                                </div>
+                                                            </a>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
                                     @else
                                         <p class="black2-clr fs-16 mb-3">
                                             Seluruh event pada platform <strong>Arena E-Sports</strong> mempertandingkan

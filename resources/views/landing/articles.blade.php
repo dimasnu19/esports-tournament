@@ -38,6 +38,47 @@
             <div class="row g-4">
                 <!-- Kolom Daftar Artikel Utama -->
                 <div class="col-lg-8">
+                    @if (!empty($roleGuides) && count($roleGuides) > 0)
+                        <div class="details-common-box mb-5 wow fadeInUp" data-wow-delay=".3s">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                                <div>
+                                    <span class="theme2-bg text-black fs-13 fw-semibold rounded-pill px-3 py-1 d-inline-block mb-2">
+                                        Open Recruitment &amp; Statistik Pemain
+                                    </span>
+                                    <h3 class="text-black fw-semibold mb-1 fs-26">
+                                        Panduan Role / Posisi MLBB
+                                    </h3>
+                                    <p class="text-clr fs-15 mb-0">
+                                        Pelajari tugas utama, statistik evaluasi, dan kriteria tim untuk masing-masing role Mobile Legends.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="row g-3 mt-1">
+                                @foreach ($roleGuides as $rg)
+                                    <div class="col-sm-6">
+                                        <a href="{{ route('articles.show', $rg['slug']) }}"
+                                            class="d-flex align-items-start gap-3 p-3 rounded-4 border bg-white h-100 card-effect">
+                                            <div class="w-60px h-60px rounded-circle bg-light d-center flex-shrink-0 border">
+                                                @include('landing.partials.mlbb-role-icon', [
+                                                    'role' => $rg['key'],
+                                                    'size' => 42,
+                                                    'class' => 'icon',
+                                                ])
+                                            </div>
+                                            <div>
+                                                <span class="fs-12 fw-semibold text-clr d-block">{{ $rg['short_badge'] }}</span>
+                                                <h5 class="fw-semibold text-black mb-1 fs-18">{{ $rg['label'] }}</h5>
+                                                <p class="fs-14 text-clr mb-0">
+                                                    {{ \Illuminate\Support\Str::limit($rg['subtitle'], 78) }}
+                                                </p>
+                                            </div>
+                                        </a>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="same-space40">
                         @if (isset($articles) && count($articles) > 0)
                             @foreach ($articles as $index => $item)
@@ -96,7 +137,7 @@
                                     {{ $articles->links() }}
                                 </div>
                             @endif
-                        @elseif (request()->filled('search'))
+                        @elseif (request()->filled('search') && empty($roleGuides))
                             <div class="details-common-box text-center py-5">
                                 <h4 class="text-black fw-semibold mb-2">Artikel tidak ditemukan</h4>
                                 <p class="text-clr fs-16 mb-4">
@@ -104,6 +145,12 @@
                                 </p>
                                 <a href="{{ route('articles') }}" class="theme-btn rounded-pill">
                                     Reset Pencarian
+                                </a>
+                            </div>
+                        @elseif (request()->filled('search'))
+                            <div class="text-end">
+                                <a href="{{ route('articles') }}" class="theme-btn rounded-pill">
+                                    Lihat Semua Artikel &amp; Role
                                 </a>
                             </div>
                         @else

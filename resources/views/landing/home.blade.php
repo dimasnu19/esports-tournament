@@ -38,30 +38,27 @@
                     </form>
                 </div>
 
-                <!-- Tahapan & Skema Kompetisi MLBB (10 Wave + Playoff BO1/BO3/BO5/BO7) -->
+                <!-- Pemilihan Role / Posisi MLBB (Open Recruitment & Statistik Pemain) -->
                 @php
-                    $competitionStages = [
-                        ['label' => 'MLBB 5v5', 'img' => 'assets/landing/img/home-1/menu-l1.png', 'url' => route('tournaments'), 'delay' => '0.5s'],
-                        ['label' => '10 Wave (10 Tim)', 'img' => 'assets/landing/img/home-1/menu-l2.png', 'url' => route('tournaments'), 'delay' => '0.6s'],
-                        ['label' => 'Wave BO1', 'img' => 'assets/landing/img/home-1/menu-l3.png', 'url' => route('schedule', ['phase' => 'wave']), 'delay' => '0.7s'],
-                        ['label' => 'Jeda 1 Hari', 'img' => 'assets/landing/img/home-1/menu-l4.png', 'url' => route('schedule'), 'delay' => '0.8s'],
-                        ['label' => 'Playoff BO3 & BO5', 'img' => 'assets/landing/img/home-1/menu-l5.png', 'url' => route('schedule', ['phase' => 'playoff']), 'delay' => '0.9s'],
-                        ['label' => 'Final BO7', 'img' => 'assets/landing/img/home-1/menu-l6.png', 'url' => route('leaderboard'), 'delay' => '1s'],
-                    ];
+                    $mlbbRoles = \App\Support\MlbbRoleGuide::all();
                 @endphp
                 <div
                     class="hero-menu-wrap flex-wrap max-w-750 mx-auto d-flex justify-content-md-between justify-content-center gap-3 pt-3">
-                    @foreach ($competitionStages as $stage)
+                    @foreach ($mlbbRoles as $role)
                         <div class="menu-component icon-effect d-flex flex-column gap-2 wow fadeInDown"
-                            data-wow-delay="{{ $stage['delay'] }}">
-                            <a href="{{ $stage['url'] }}"
-                                class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white">
-                                <img width="60" height="60" src="{{ asset($stage['img']) }}" alt="{{ $stage['label'] }}"
-                                    class="rounded-3 icon">
+                            data-wow-delay="{{ $role['delay'] }}">
+                            <a href="{{ route('articles.show', $role['slug']) }}"
+                                class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white"
+                                title="Pelajari role {{ $role['label'] }} MLBB">
+                                @include('landing.partials.mlbb-role-icon', [
+                                    'role' => $role['key'],
+                                    'size' => 56,
+                                    'class' => 'icon',
+                                ])
                             </a>
                             <h6 class="text-white pt-1">
-                                <a href="{{ $stage['url'] }}" class="text-white">
-                                    {{ $stage['label'] }}
+                                <a href="{{ route('articles.show', $role['slug']) }}" class="text-white">
+                                    {{ $role['label'] }}
                                 </a>
                             </h6>
                         </div>
@@ -75,60 +72,75 @@
             class="hero1-shape-end position-absolute d-sm-block d-none">
     </section>
 
-    <!-- Highlight / Sistem Event 10 Wave & Playoff Section Start -->
+    <!-- Sponsor & Partner Resmi Section Start -->
     <section class="offer-section position-relative pt-80 pb-80 fix">
         <div class="container">
+            @php
+                $sponsorBanners = [
+                    [
+                        'type' => 'dana',
+                        'col_class' => 'col-md-6 col-lg-4',
+                        'badge' => 'DANA x Warkopoli',
+                        'title' => 'TURNAMEN DANA X WARKOPOLI',
+                        'cta' => 'Daftar & Bayar Praktis Pakai DANA',
+                        'url' => 'https://www.dana.id',
+                        'delay' => '0.5s',
+                    ],
+                    [
+                        'type' => 'codashop',
+                        'col_class' => 'col-md-6 col-lg-4',
+                        'badge' => 'Official Top-Up Partner',
+                        'title' => 'TOP UP DIAMOND MLBB KILAT',
+                        'cta' => 'Diskon & Cashback Spesial Peserta',
+                        'url' => 'https://www.codashop.com/id-id/mobile-legends',
+                        'delay' => '0.7s',
+                    ],
+                    [
+                        'type' => 'duniagames',
+                        'col_class' => 'col-md-12 col-lg-4',
+                        'badge' => 'Official Gaming Partner',
+                        'title' => 'MABAR ANTI LAG & GEAR PRO',
+                        'cta' => 'Cek Promo Paket Gaming & Aksesoris',
+                        'url' => 'https://duniagames.co.id',
+                        'delay' => '0.9s',
+                    ],
+                ];
+            @endphp
             <div class="row g-4">
-                <a href="{{ route('tournaments', ['status' => 'open']) }}" class="col-sm-6 col-lg-4">
-                    <div class="offer-card fix h-100 rounded-20 p-4 bg-cover wow fadeInUp"
-                        style="background-image: url({{ asset('assets/landing/img/home-1/offer-bg1.jpg') }});"
-                        data-wow-delay="0.5s">
-                        <div class="cont p-2">
-                            <p
-                                class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                10 Wave &bull; 10 Tim/Wave
-                            </p>
-                            <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                Kualifikasi <br>
-                                Wave (BO1)
-                            </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Juara Tiap Wave Raih Tiket Playoff</span>
-                        </div>
+                @foreach ($sponsorBanners as $banner)
+                    <div class="{{ $banner['col_class'] }}">
+                        <a href="{{ $banner['url'] }}" target="_blank" rel="noopener noreferrer"
+                            class="sponsor-banner-card sponsor-banner-card--{{ $banner['type'] }} h-100 wow fadeInUp"
+                            data-wow-delay="{{ $banner['delay'] }}"
+                            aria-label="{{ $banner['title'] }} - Buka situs eksternal di tab baru">
+                            <div class="sponsor-banner-top">
+                                <span class="theme2-bg fs-13 d-inline-block rounded-pill py-1 px-3 text-black fw-semibold">
+                                    {{ $banner['badge'] }}
+                                </span>
+                                <span class="sponsor-ext-indicator" title="Buka situs eksternal di tab baru">
+                                    <span>Kunjungi</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square fs-11" aria-hidden="true"></i>
+                                </span>
+                            </div>
+                            <div class="sponsor-banner-body">
+                                <div class="sponsor-banner-copy">
+                                    <h3 class="sponsor-banner-title text-uppercase heading-font-bhalo fw-bold">
+                                        {{ $banner['title'] }}
+                                    </h3>
+                                    <span class="sponsor-banner-cta">
+                                        {{ $banner['cta'] }}
+                                        <i class="fa-solid fa-arrow-right fs-13" aria-hidden="true"></i>
+                                    </span>
+                                </div>
+                                <div class="sponsor-banner-visual">
+                                    @include('landing.partials.sponsor-banner-illustration', [
+                                        'type' => $banner['type'],
+                                    ])
+                                </div>
+                            </div>
+                        </a>
                     </div>
-                </a>
-                <a href="{{ route('schedule') }}" class="col-sm-6 col-lg-4">
-                    <div class="offer-card fix text-center h-100 rounded-20 p-4 bg-cover wow fadeInUp"
-                        style="background-image: url({{ asset('assets/landing/img/home-1/offer-bg2.jpg') }});"
-                        data-wow-delay="0.7s">
-                        <div class="cont p-2">
-                            <p
-                                class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                Jeda 1 Hari &rarr; Playoff
-                            </p>
-                            <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                10 Juara Wave
-                            </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Playoff BO3 &bull; Semifinal BO5</span>
-                        </div>
-                    </div>
-                </a>
-                <a href="{{ route('leaderboard') }}" class="col-sm-12 col-md-6 col-lg-4">
-                    <div class="offer-card z-1 fix h-100 position-relative rounded-20 p-4 bg-cover wow fadeInUp"
-                        style="background-image: url({{ asset('assets/landing/img/home-1/offer-bg3.png') }});"
-                        data-wow-delay="0.9s">
-                        <div class="cont p-2">
-                            <p
-                                class="theme2-bg fs-15 d-inline-block text-center rounded-pill py-1 px-3 text-black fw-semibold mb-3">
-                                Grand Final BO7
-                            </p>
-                            <h3 class="text-uppercase lh-1 fs-30 heading-font-bhalo fw-bold mb-2">
-                                Podium &amp; <br>
-                                Title Juara
-                            </h3>
-                            <span class="fs-15 fw-semibold text-black d-block">Raih Juara 1, 2, 3 &amp; Title Event</span>
-                        </div>
-                    </div>
-                </a>
+                @endforeach
             </div>
         </div>
     </section>
