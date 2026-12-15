@@ -103,6 +103,29 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="event_type">Jenis Event (Gratis / Berbayar) <span class="text-danger">*</span></label>
+                                <select name="event_type" id="event_type" class="form-control @error('event_type') is-invalid @enderror" required>
+                                    <option value="free" {{ old('event_type', 'free') === 'free' ? 'selected' : '' }}>Event Gratis (Rp 0)</option>
+                                    <option value="paid" {{ old('event_type') === 'paid' ? 'selected' : '' }}>Event Berbayar (Payment Gateway Sandbox)</option>
+                                </select>
+                                @error('event_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-6" id="feeFieldWrapper">
+                            <div class="form-group">
+                                <label for="registration_fee">Biaya Pendaftaran (Rp)</label>
+                                <input type="number" name="registration_fee" id="registration_fee" class="form-control @error('registration_fee') is-invalid @enderror"
+                                       value="{{ old('registration_fee', 0) }}" min="0" step="1000" placeholder="Contoh: 50000">
+                                <small class="text-muted">Minimal Rp 1.000 jika memilih Event Berbayar.</small>
+                                @error('registration_fee') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group">
                         <label for="prize_info">Informasi Hadiah (Opsional)</label>
                         <input type="text" name="prize_info" id="prize_info" class="form-control @error('prize_info') is-invalid @enderror"
@@ -118,7 +141,7 @@
 
                     <div class="alert alert-info">
                         <i class="mdi mdi-information-outline mr-1"></i>
-                        Seluruh pendaftaran bersifat <strong>Gratis (Rp0)</strong> khusus <strong>Mobile Legends: Bang Bang (5v5)</strong> dengan skema <strong>10 Wave &times; 10 Tim (BO1)</strong> &rarr; <strong>Jeda 1 Hari</strong> &rarr; <strong>Playoff 10 Juara Wave (Playoff BO3, Semifinal &amp; Juara 3 BO5, Grand Final BO7)</strong>.
+                        Event khusus <strong>Mobile Legends: Bang Bang (5v5)</strong> dapat dipilih sebagai <strong>Gratis (Rp0)</strong> atau <strong>Berbayar</strong> via <strong>Payment Gateway Sandbox</strong>, dengan skema <strong>10 Wave &times; 10 Tim (BO1)</strong> &rarr; <strong>Jeda 1 Hari</strong> &rarr; <strong>Playoff 10 Juara Wave (Playoff BO3, Semifinal &amp; Juara 3 BO5, Grand Final BO7)</strong>.
                     </div>
 
                     <button type="submit" class="btn btn-primary waves-effect waves-light">Simpan Turnamen</button>
@@ -128,4 +151,27 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    (function () {
+        var typeSelect = document.getElementById('event_type');
+        var feeInput = document.getElementById('registration_fee');
+        function syncFeeState() {
+            if (!typeSelect || !feeInput) return;
+            var isPaid = typeSelect.value === 'paid';
+            feeInput.disabled = !isPaid;
+            if (!isPaid) {
+                feeInput.value = 0;
+            } else if (parseInt(feeInput.value || '0', 10) < 1000) {
+                feeInput.value = 50000;
+            }
+        }
+        if (typeSelect) {
+            typeSelect.addEventListener('change', syncFeeState);
+            syncFeeState();
+        }
+    })();
+</script>
 @endsection

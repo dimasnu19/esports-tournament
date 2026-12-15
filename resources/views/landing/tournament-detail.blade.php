@@ -374,7 +374,13 @@
                                     <span class="fs-16 fw-semibold text-black">
                                         {{ $tournament->prize_info ?: 'Trophy & Hadiah Utama' }}
                                     </span>
-                                    <span class="fs-12 text-success d-block">Pendaftaran Gratis (Rp0)</span>
+                                    @if (($tournament->event_type ?? 'free') === 'paid' && (int) ($tournament->registration_fee ?? 0) > 0)
+                                        <span class="fs-12 text-warning fw-bold d-block">
+                                            Event Berbayar: Rp {{ number_format((int) $tournament->registration_fee, 0, ',', '.') }} (Sandbox)
+                                        </span>
+                                    @else
+                                        <span class="fs-12 text-success d-block">Event Gratis (Rp0)</span>
+                                    @endif
                                 </div>
                             </div>
                             <div class="col-sm-6 col-md-4">
@@ -900,8 +906,8 @@
                                             </span>
                                         </div>
                                     @endif
-                                    <a href="{{ route('history') }}" class="d-block text-center fs-13 theme-clr fw-semibold mt-2">
-                                        Lihat Semua Riwayat &amp; Title &rarr;
+                                    <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? route('admin.dashboard') : (Route::has('user.profile.edit') ? route('user.profile.edit') . '#riwayat' : route('dashboard')) }}" class="d-block text-center fs-13 theme-clr fw-semibold mt-2">
+                                        Lihat Semua Riwayat &amp; Title di Profil &rarr;
                                     </a>
                                 </div>
                             @endif
@@ -913,14 +919,64 @@
                                 @endguest
                             </p>
                             @if ($tournament->status === 'open')
-                                <a href="{{ $registerUrl }}"
-                                    class="theme-btn rounded-pill w-100 justify-content-center">
-                                    @guest
-                                        Login untuk Daftar Event
+                                @auth
+                                    @php
+                                        $detailCapTeam = auth()->user()->role === 'user'
+                                            ? \App\Models\Team::where('captain_id', auth()->id())->first()
+                                            : null;
+                                        $existingCapReg = $detailCapTeam
+                                            ? \App\Models\Registration::with('payment')
+                                                ->where('tournament_id', $tournament->id)
+                                                ->where('team_id', $detailCapTeam->id)
+                                                ->first()
+                                            : null;
+                                    @endphp
+                                    @if ($detailCapTeam && empty($userTournamentEntry))
+                                        <form action="{{ route('user.registrations.store', $tournament->id) }}" method="POST">
+                                            @csrf
+                                            <div class="mb-2">
+                                                <select name="wave_number" class="form-select form-select-sm rounded-pill">
+                                                    <option value="">Auto Pilih Wave Tersedia</option>
+                                                    @foreach ($wavesList as $wave)
+                                                        <option value="{{ $wave->wave_number }}" {{ $wave->filled_count >= 10 ? 'disabled' : '' }}>
+                                                            {{ $wave->label }} ({{ $wave->filled_count }}/10 Tim)
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <button type="submit" class="theme-btn rounded-pill w-100 justify-content-center"
+                                                onclick="return confirm('Daftarkan tim {{ $detailCapTeam->name }} ke {{ $tournament->name }}?')">
+                                                @if (($tournament->event_type ?? 'free') === 'paid' && (int) ($tournament->registration_fee ?? 0) > 0)
+                                                    Daftar &amp; Bayar (Rp {{ number_format((int) $tournament->registration_fee, 0, ',', '.') }})
+                                                @else
+                                                    Daftarkan Tim Sekarang
+                                                @endif
+                                            </button>
+                                        </form>
+                                    @elseif ($existingCapReg && $tournament->isPaid() && $existingCapReg->payment && $existingCapReg->payment->status !== 'paid')
+                                        <a href="{{ route('user.payments.show', $existingCapReg->payment) }}"
+                                            class="btn btn-warning text-dark fw-bold rounded-pill w-100 py-2 mb-2">
+                                            Lanjutkan Pembayaran Sandbox ({{ strtoupper($existingCapReg->payment->status) }})
+                                        </a>
+                                        <a href="{{ $registerUrl }}" class="btn btn-sm btn-outline-dark rounded-pill w-100">
+                                            Lihat di Menu Turnamen
+                                        </a>
                                     @else
-                                        Daftar di Dashboard Peserta
-                                    @endguest
-                                </a>
+                                        <a href="{{ $registerUrl }}" class="theme-btn rounded-pill w-100 justify-content-center">
+                                            @if (auth()->user()->role === 'admin')
+                                                Kelola Event di Admin
+                                            @elseif (!empty($userTournamentEntry))
+                                                Lihat Status di Menu Turnamen
+                                            @else
+                                                Buat Tim di Menu Kelola Tim
+                                            @endif
+                                        </a>
+                                    @endif
+                                @else
+                                    <a href="{{ $registerUrl }}" class="theme-btn rounded-pill w-100 justify-content-center">
+                                        Login untuk Daftar Event
+                                    </a>
+                                @endauth
                             @else
                                 <button type="button" disabled
                                     class="theme-btn btn-outline-blak rounded-pill w-100 justify-content-center opacity-75">

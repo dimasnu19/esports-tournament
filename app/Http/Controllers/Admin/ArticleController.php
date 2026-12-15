@@ -12,13 +12,24 @@ use Illuminate\View\View;
 
 class ArticleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $articles = Article::with('author')
-            ->latest()
-            ->paginate(10);
+        $category = $request->query('category');
 
-        return view('admin.articles.index', compact('articles'));
+        $articles = Article::with('author')
+            ->when($category && in_array($category, ['news', 'role', 'sponsor'], true), fn ($q) => $q->where('category', $category))
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('admin.articles.index', compact('articles', 'category'));
+    }
+
+    public function show(Article $article): View
+    {
+        $article->load('author');
+
+        return view('admin.articles.show', compact('article'));
     }
 
     public function create(): View
@@ -30,6 +41,11 @@ class ArticleController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'in:news,role,sponsor'],
+            'badge_label' => ['nullable', 'string', 'max:120'],
+            'cta_text' => ['nullable', 'string', 'max:180'],
+            'external_url' => ['nullable', 'url', 'max:255'],
+            'meta_key' => ['nullable', 'string', 'max:60'],
             'content' => ['required', 'string'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_published' => ['nullable', 'boolean'],
@@ -47,6 +63,11 @@ class ArticleController extends Controller
             'author_id' => auth()->id(),
             'title' => $validated['title'],
             'slug' => $slug,
+            'category' => $validated['category'] ?? 'news',
+            'badge_label' => $validated['badge_label'] ?? null,
+            'cta_text' => $validated['cta_text'] ?? null,
+            'external_url' => $validated['external_url'] ?? null,
+            'meta_key' => $validated['meta_key'] ?? null,
             'content' => $validated['content'],
             'thumbnail' => $thumbnailPath,
             'is_published' => $isPublished,
@@ -66,6 +87,11 @@ class ArticleController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'category' => ['nullable', 'in:news,role,sponsor'],
+            'badge_label' => ['nullable', 'string', 'max:120'],
+            'cta_text' => ['nullable', 'string', 'max:180'],
+            'external_url' => ['nullable', 'url', 'max:255'],
+            'meta_key' => ['nullable', 'string', 'max:60'],
             'content' => ['required', 'string'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'is_published' => ['nullable', 'boolean'],
@@ -85,6 +111,13 @@ class ArticleController extends Controller
         }
 
         $article->title = $validated['title'];
+        $article->category = $validated['category'] ?? ($article->category ?? 'news');
+        $article->badge_label = $validated['badge_label'] ?? null;
+        $article->cta_text = $validated['cta_text'] ?? null;
+        $article->external_url = $validated['external_url'] ?? null;
+        if (array_key_exists('meta_key', $validated)) {
+            $article->meta_key = $validated['meta_key'];
+        }
         $article->content = $validated['content'];
         $article->is_published = $isPublished;
         if ($isPublished && !$article->published_at) {

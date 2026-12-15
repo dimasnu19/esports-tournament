@@ -53,11 +53,23 @@ class TournamentController extends Controller
             'min_teams' => ['required', 'integer', 'min:4', 'max:128'],
             'max_teams' => ['required', 'integer', 'gte:min_teams', 'max:256'],
             'prize_info' => ['nullable', 'string'],
+            'event_type' => ['nullable', 'in:free,paid'],
+            'registration_fee' => ['nullable', 'integer', 'min:0', 'max:50000000'],
             'status' => ['required', 'in:draft,open,closed,ongoing,completed'],
         ]);
 
+        $eventType = $validated['event_type'] ?? 'free';
+        $registrationFee = $eventType === 'paid' ? (int) ($validated['registration_fee'] ?? 0) : 0;
+
+        if ($eventType === 'paid' && $registrationFee < 1000) {
+            return back()->withInput()
+                ->withErrors(['registration_fee' => 'Biaya pendaftaran minimal Rp 1.000 untuk event berbayar.']);
+        }
+
         Tournament::create([
             ...$validated,
+            'event_type' => $eventType,
+            'registration_fee' => $registrationFee,
             'game_id' => $defaultGame->id,
             'is_bracket_published' => false,
         ]);
@@ -72,6 +84,7 @@ class TournamentController extends Controller
             'game',
             'registrations.team.captain',
             'registrations.team.acceptedMembers',
+            'registrations.payment',
             'matches.team1',
             'matches.team2',
             'matches.winner',
@@ -100,8 +113,20 @@ class TournamentController extends Controller
             'min_teams' => ['required', 'integer', 'min:4', 'max:128'],
             'max_teams' => ['required', 'integer', 'gte:min_teams', 'max:256'],
             'prize_info' => ['nullable', 'string'],
+            'event_type' => ['nullable', 'in:free,paid'],
+            'registration_fee' => ['nullable', 'integer', 'min:0', 'max:50000000'],
             'status' => ['required', 'in:draft,open,closed,ongoing,completed'],
         ]);
+
+        $eventType = $validated['event_type'] ?? ($tournament->event_type ?? 'free');
+        $registrationFee = $eventType === 'paid'
+            ? (int) ($validated['registration_fee'] ?? $tournament->registration_fee ?? 0)
+            : 0;
+
+        if ($eventType === 'paid' && $registrationFee < 1000) {
+            return back()->withInput()
+                ->withErrors(['registration_fee' => 'Biaya pendaftaran minimal Rp 1.000 untuk event berbayar.']);
+        }
 
         if ($validated['status'] === 'ongoing' && !$tournament->matches()->exists()) {
             return back()->withInput()
@@ -110,6 +135,8 @@ class TournamentController extends Controller
 
         $tournament->update([
             ...$validated,
+            'event_type' => $eventType,
+            'registration_fee' => $registrationFee,
             'game_id' => $defaultGame->id,
         ]);
 

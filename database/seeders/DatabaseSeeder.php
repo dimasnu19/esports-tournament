@@ -60,6 +60,8 @@ class DatabaseSeeder extends Seeder
                 'min_teams' => 4,
                 'max_teams' => 8,
                 'prize_info' => 'Juara 1: Rp 3.000.000 | Juara 2: Rp 2.000.000 | Juara 3: Rp 1.000.000',
+                'event_type' => 'free',
+                'registration_fee' => 0,
                 'status' => 'closed',
                 'is_bracket_published' => false,
             ]
@@ -129,20 +131,44 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 1 Turnamen Mobile Legends: Bang Bang berstatus Open
+        // 1 Turnamen Mobile Legends: Bang Bang berstatus Open (Gratis)
         Tournament::updateOrCreate(
             ['name' => 'MLBB Campus Masters 2026'],
             [
                 'game_id' => $mlbb->id,
-                'description' => 'Kompetisi Mobile Legends: Bang Bang 5v5 terbuka untuk seluruh tim terdaftar.',
+                'description' => 'Kompetisi Mobile Legends: Bang Bang 5v5 terbuka (Event Gratis) untuk seluruh tim terdaftar.',
                 'start_date' => now()->addDays(14)->toDateString(),
                 'registration_deadline' => now()->addDays(10)->toDateString(),
                 'min_teams' => 4,
-                'max_teams' => 16,
+                'max_teams' => 100,
                 'prize_info' => 'Total Prize Pool Rp 5.000.000',
+                'event_type' => 'free',
+                'registration_fee' => 0,
                 'status' => 'open',
                 'is_bracket_published' => false,
             ]
         );
+
+        // 1 Turnamen Mobile Legends: Bang Bang berstatus Open (Berbayar via Payment Gateway Sandbox)
+        Tournament::updateOrCreate(
+            ['name' => 'Nusantara MLBB Pro Series 2026'],
+            [
+                'game_id' => $mlbb->id,
+                'description' => 'Event resmi berbayar Mobile Legends: Bang Bang (10 Wave BO1 -> Playoff BO3/BO5/BO7). Pembayaran biaya registrasi tim menggunakan Simulator Sandbox.',
+                'start_date' => now()->addDays(21)->toDateString(),
+                'playoff_date' => now()->addDays(23)->toDateString(),
+                'registration_deadline' => now()->addDays(18)->toDateString(),
+                'min_teams' => 4,
+                'max_teams' => 100,
+                'prize_info' => 'Total Prize Pool Rp 25.000.000 + Trophy',
+                'event_type' => 'paid',
+                'registration_fee' => 50000,
+                'status' => 'open',
+                'is_bracket_published' => false,
+            ]
+        );
+
+        // 5. Data Dummy Lengkap (10 Wave, Playoff Completed, Ongoing, Pembayaran Sandbox, Artikel & Free Agent)
+        $this->call(DummyDataSeeder::class);
     }
 }

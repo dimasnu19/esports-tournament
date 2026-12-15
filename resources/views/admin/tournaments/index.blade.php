@@ -52,9 +52,14 @@
                                         <a href="{{ route('admin.tournaments.show', $tournament) }}" class="font-weight-semibold text-body">
                                             {{ $tournament->name }}
                                         </a>
+                                        @if ($tournament->isPaid())
+                                            <span class="badge badge-warning text-dark ml-1">Berbayar: {{ $tournament->formattedFee() }}</span>
+                                        @else
+                                            <span class="badge badge-soft-success ml-1">Gratis</span>
+                                        @endif
                                         <br>
                                         <small class="text-muted">
-                                            {{ $tournament->prize_info ?: 'Biaya: Gratis (Rp0)' }}
+                                            {{ $tournament->prize_info ?: 'Trophy & Hadiah Utama' }}
                                         </small>
                                     </td>
                                     <td>{{ $tournament->game->name }}</td>

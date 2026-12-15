@@ -1,9 +1,8 @@
 @extends('admin.layouts.app')
 
-@section('title', auth()->check() && auth()->user()->role === 'admin' ? 'Dashboard Admin' : 'Dashboard Peserta')
+@section('title', 'Dashboard Admin')
 
 @section('content')
-@if (auth()->check() && auth()->user()->role === 'admin')
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
@@ -15,31 +14,6 @@
                 <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-outline-secondary">
                     <i class="feather-external-link mr-1"></i> Lihat Landing Page
                 </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Alur Standar Kompetisi PRD Terbaru -->
-<div class="row mb-3">
-    <div class="col-12">
-        <div class="card bg-soft-primary border-0 mb-0">
-            <div class="card-body py-3">
-                <div class="d-flex flex-wrap align-items-center justify-content-between">
-                    <div>
-                        <span class="badge badge-primary mb-1">STANDAR KOMPETISI MLBB 5v5</span>
-                        <h6 class="mb-1 text-primary font-weight-bold">
-                            10 Wave (10 Tim/Wave &bull; BO1) &rarr; Jeda 1 Hari &rarr; Playoff 10 Juara Wave (Playoff BO3 &bull; Semifinal &amp; Juara 3 BO5 &bull; Grand Final BO7)
-                        </h6>
-                        <small class="text-muted">
-                            Setiap juara Wave otomatis meraih <strong>1 Tiket Playoff</strong>. Setelah Grand Final (BO7) &amp; Juara 3 (BO5) tuntas, Title Juara 1/2/3 otomatis tercatat di riwayat akun pemain.
-                        </small>
-                    </div>
-                    <div class="mt-2 mt-lg-0">
-                        <a href="{{ route('admin.registrations.index') }}" class="btn btn-sm btn-primary mr-1">Verifikasi Wave</a>
-                        <a href="{{ route('admin.brackets.show') }}" class="btn btn-sm btn-info">Kelola Bracket</a>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -246,114 +220,4 @@
         </div>
     </div>
 </div>
-@else
-<div class="row">
-    <div class="col-12">
-        <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Dashboard Peserta</h4>
-            <div class="page-title-right">
-                <a href="{{ route('history') }}" class="btn btn-sm btn-outline-primary">
-                    <i class="mdi mdi-medal mr-1"></i> Riwayat Event &amp; Title
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Statistik Peserta -->
-<div class="row">
-    <div class="col-md-6 col-xl-3">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Tim Aktif</h6>
-                <span class="h5 mb-0">{{ $participantStats['team_name'] ?? '-' }}</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Roster Tim</h6>
-                <span class="h3 mb-0">{{ $participantStats['member_count'] ?? 0 }} / 5</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Event Diikuti</h6>
-                <span class="h3 mb-0">{{ $participantStats['total_events'] ?? 0 }}</span>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6 col-xl-3">
-        <div class="card">
-            <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Title Juara (1/2/3)</h6>
-                <span class="h3 mb-0 text-warning">{{ $participantStats['total_titles'] ?? 0 }}</span>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-xl-6">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="card-title mb-0">Jadwal Pertandingan Tim</h4>
-                    <a href="{{ route('user.teams.index') }}" class="btn btn-sm btn-outline-primary">Kelola Tim</a>
-                </div>
-                <div class="table-responsive">
-                    <table class="table table-centered table-striped mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>Event</th>
-                                <th>Lawan / Pasangan</th>
-                                <th>Jadwal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse (($upcomingMatches ?? collect()) as $match)
-                                <tr>
-                                    <td>{{ $match->tournament->name ?? '-' }}</td>
-                                    <td>{{ $match->team1->name ?? 'TBD' }} vs {{ $match->team2->name ?? 'TBD' }}</td>
-                                    <td>{{ $match->scheduled_at ? $match->scheduled_at->format('d M Y H:i') : '-' }}</td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3" class="text-center text-muted">Belum ada jadwal pertandingan terdekat.</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-xl-6">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="card-title mb-0">Title Prestasi Event</h4>
-                    <a href="{{ route('user.tournaments.index') }}" class="btn btn-sm btn-primary">Daftar Turnamen</a>
-                </div>
-                @if (isset($earnedTitles) && $earnedTitles->isNotEmpty())
-                    <ul class="list-group">
-                        @foreach ($earnedTitles as $title)
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span><i class="mdi mdi-trophy text-warning mr-1"></i> {{ $title->title }}</span>
-                                <span class="badge badge-primary">{{ $title->team_name }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @else
-                    <p class="text-muted mb-0">Belum ada Title Juara 1, 2, atau 3 yang diraih. Daftarkan tim Anda dan menangkan event MLBB!</p>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
-@endif
 @endsection

@@ -26,3 +26,13 @@
     <link rel="stylesheet" href="{{asset('assets/landing/css/expose.css')}}">
     <!--<< Main.css >>-->
     <link rel="stylesheet" href="{{ asset('assets/landing/css/main.css') }}">
+    <style>
+        .form-control::placeholder,
+        .form-select::placeholder,
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af !important;
+            opacity: 0.72 !important;
+            font-style: italic;
+        }
+    </style>

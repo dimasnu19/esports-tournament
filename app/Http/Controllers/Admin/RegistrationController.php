@@ -24,6 +24,7 @@ class RegistrationController extends Controller
             'tournament.game',
             'team.captain',
             'team.acceptedMembers.user',
+            'payment',
         ])
             ->when($tournamentId, fn ($q) => $q->where('tournament_id', $tournamentId))
             ->when($status, fn ($q) => $q->where('status', $status))
@@ -35,13 +36,17 @@ class RegistrationController extends Controller
 
     public function approve(Request $request, Registration $registration): RedirectResponse
     {
-        $registration->load(['tournament', 'team.captain']);
+        $registration->load(['tournament', 'team.captain', 'payment']);
 
         if ($registration->team->is_blacklisted || $registration->team->captain->is_blacklisted) {
             return back()->with('error', 'Tim atau kapten tim sedang berstatus blacklist.');
         }
 
         $tournament = $registration->tournament;
+
+        if ($tournament->isPaid() && (!$registration->payment || $registration->payment->status !== 'paid')) {
+            return back()->with('error', "Tim {$registration->team->name} belum menyelesaikan pembayaran ({$tournament->formattedFee()}) pada event berbayar.");
+        }
         $approvedCount = $tournament->approvedRegistrations()->count();
 
         if ($registration->status === 'approved') {

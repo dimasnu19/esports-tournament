@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\TournamentMatch;
@@ -21,6 +22,8 @@ class DashboardController extends Controller
             ->orWhereHas('acceptedMembers', fn ($q) => $q->where('user_id', $user->id))
             ->first();
 
+        $isCaptain = $activeTeam && (int) $activeTeam->captain_id === (int) $user->id;
+
         $pendingInvitations = TeamMember::with(['team.game', 'team.captain'])
             ->where('user_id', $user->id)
             ->where('status', 'pending')
@@ -28,6 +31,8 @@ class DashboardController extends Controller
             ->get();
 
         $upcomingMatches = collect();
+        $unpaidPaymentsCount = 0;
+
         if ($activeTeam) {
             $upcomingMatches = TournamentMatch::with(['tournament', 'team1', 'team2'])
                 ->where('status', 'scheduled')
@@ -38,6 +43,10 @@ class DashboardController extends Controller
                 ->orderBy('scheduled_at')
                 ->take(5)
                 ->get();
+
+            $unpaidPaymentsCount = Payment::where('team_id', $activeTeam->id)
+                ->whereIn('status', ['unpaid', 'pending'])
+                ->count();
         }
 
         $historyData = $historyService->getUserEventHistory((int) $user->id);
@@ -46,16 +55,21 @@ class DashboardController extends Controller
             'team_name' => $activeTeam?->name ?? 'Belum Punya Tim',
             'member_count' => $activeTeam?->acceptedMembers->count() ?? 0,
             'pending_invites' => $pendingInvitations->count(),
+            'approved_events' => $historyData['stats']['approved_events'],
             'total_events' => $historyData['stats']['total_events'],
             'total_titles' => $historyData['stats']['total_titles'],
+            'unpaid_payments' => $unpaidPaymentsCount,
         ];
 
-        return view('admin.dashboard', [
+        return view('landing.participant.dashboard', [
+            'user' => $user,
             'participantStats' => $participantStats,
             'activeTeam' => $activeTeam,
+            'isCaptain' => $isCaptain,
             'pendingInvitations' => $pendingInvitations,
             'upcomingMatches' => $upcomingMatches,
             'earnedTitles' => $historyData['titles'],
+            'recentHistories' => $historyData['histories']->take(5),
         ]);
     }
 }

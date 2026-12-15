@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
+use App\Services\SandboxPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,23 +14,12 @@ use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        $user = Auth::user();
-
-        $teamIds = Team::where('captain_id', $user->id)
-            ->orWhereHas('acceptedMembers', fn ($q) => $q->where('user_id', $user->id))
-            ->pluck('id');
-
-        $registrations = Registration::with(['tournament.game', 'team.captain'])
-            ->whereIn('team_id', $teamIds)
-            ->latest()
-            ->paginate(10);
-
-        return view('admin.participant.registrations.index', compact('registrations'));
+        return redirect()->route('user.tournaments.index');
     }
 
-    public function store(Request $request, Tournament $tournament): RedirectResponse
+    public function store(Request $request, Tournament $tournament, SandboxPaymentService $paymentService): RedirectResponse
     {
         $user = Auth::user();
         $team = Team::with(['game', 'acceptedMembers.user'])->where('captain_id', $user->id)->first();
@@ -84,14 +74,21 @@ class RegistrationController extends Controller
             $waveNumber = null;
         }
 
-        Registration::create([
+        $registration = Registration::create([
             'tournament_id' => $tournament->id,
             'team_id' => $team->id,
             'wave_number' => $waveNumber,
             'status' => 'pending',
         ]);
 
-        return redirect()->route('user.registrations.index')
+        if ($tournament->isPaid()) {
+            $payment = $paymentService->createInvoiceForRegistration($registration, (int) $user->id);
+
+            return redirect()->route('user.payments.show', $payment)
+                ->with('success', "Tim {$team->name} terdaftar di {$tournament->name}. Silakan selesaikan pembayaran {$tournament->formattedFee()} pada Simulator Sandbox berikut.");
+        }
+
+        return redirect()->route('user.tournaments.index')
             ->with('success', "Tim {$team->name} berhasil didaftarkan ke {$tournament->name}. Menunggu verifikasi panitia.");
     }
 }

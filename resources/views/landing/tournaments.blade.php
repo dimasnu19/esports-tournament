@@ -35,40 +35,6 @@
     <!-- Tournaments Section Start -->
     <section class="restaurant-section position-relative section-padding fix">
         <div class="container">
-            <!-- Ringkasan Standar Format Kompetisi MLBB -->
-            <div class="details-common-box white-bg rounded-4 mb-4 wow fadeInUp" data-wow-delay=".15s">
-                <div class="row g-3 align-items-center">
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="bg-gray-10 rounded-3 p-3 h-100">
-                            <span class="fs-12 text-clr d-block">Game Eksklusif</span>
-                            <span class="fs-15 fw-bold text-black">Mobile Legends: Bang Bang</span>
-                            <span class="fs-12 theme-clr d-block">5v5 &bull; Wajib 5 Pemain/Tim</span>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="bg-gray-10 rounded-3 p-3 h-100">
-                            <span class="fs-12 text-clr d-block">Babak Kualifikasi Wave</span>
-                            <span class="fs-15 fw-bold text-black">10 Wave (10 Tim / Wave)</span>
-                            <span class="fs-12 theme-clr d-block">Skema BO1 &bull; 1 Tiket Playoff/Wave</span>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="bg-gray-10 rounded-3 p-3 h-100">
-                            <span class="fs-12 text-clr d-block">Masa Transisi &amp; Playoff</span>
-                            <span class="fs-15 fw-bold text-black">Jeda 1 Hari &rarr; 10 Juara Wave</span>
-                            <span class="fs-12 theme-clr d-block">Playoff BO3 &bull; Semifinal BO5</span>
-                        </div>
-                    </div>
-                    <div class="col-lg-3 col-sm-6">
-                        <div class="bg-gray-10 rounded-3 p-3 h-100">
-                            <span class="fs-12 text-clr d-block">Partai Puncak</span>
-                            <span class="fs-15 fw-bold text-black">Grand Final Best of 7 (BO7)</span>
-                            <span class="fs-12 theme-clr d-block">Perebutan Juara 1 &amp; Title Event</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             <!-- Filter Pencarian, Status & Urutan Event -->
             <div class="details-common-box white-bg rounded-4 mb-5 wow fadeInUp" data-wow-delay=".2s">
                 <form action="{{ route('tournaments') }}" method="GET" class="row g-3 align-items-center">
@@ -176,8 +142,19 @@
                                     <p class="d-block text-clr fs-14 mb-2 lh-base">
                                         MLBB 5v5 &bull; 10 Wave (BO1) &rarr; Playoff {{ $playoffEstDate }} (BO3/BO5/BO7)
                                     </p>
-                                    <div class="d-flex align-items-center gap-2 fs-14 text-clr mb-3">
-                                        <i class="fa-regular fa-clock"></i> Batas Daftar: {{ $deadline }}
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 fs-14 mb-3">
+                                        <span class="text-clr">
+                                            <i class="fa-regular fa-clock"></i> Batas Daftar: {{ $deadline }}
+                                        </span>
+                                        @if (($tour->event_type ?? 'free') === 'paid' && (int) ($tour->registration_fee ?? 0) > 0)
+                                            <span class="badge bg-warning text-dark rounded-pill px-2 py-1 fs-11">
+                                                Berbayar: Rp {{ number_format((int) $tour->registration_fee, 0, ',', '.') }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-success rounded-pill px-2 py-1 fs-11">
+                                                Gratis (Rp0)
+                                            </span>
+                                        @endif
                                     </div>
                                     <div class="d-flex gap-2 pt-2 border-top">
                                         <a href="{{ route('tournaments.show', $tour->id) }}"

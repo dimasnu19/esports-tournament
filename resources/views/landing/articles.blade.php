@@ -38,47 +38,6 @@
             <div class="row g-4">
                 <!-- Kolom Daftar Artikel Utama -->
                 <div class="col-lg-8">
-                    @if (!empty($roleGuides) && count($roleGuides) > 0)
-                        <div class="details-common-box mb-5 wow fadeInUp" data-wow-delay=".3s">
-                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-                                <div>
-                                    <span class="theme2-bg text-black fs-13 fw-semibold rounded-pill px-3 py-1 d-inline-block mb-2">
-                                        Open Recruitment &amp; Statistik Pemain
-                                    </span>
-                                    <h3 class="text-black fw-semibold mb-1 fs-26">
-                                        Panduan Role / Posisi MLBB
-                                    </h3>
-                                    <p class="text-clr fs-15 mb-0">
-                                        Pelajari tugas utama, statistik evaluasi, dan kriteria tim untuk masing-masing role Mobile Legends.
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row g-3 mt-1">
-                                @foreach ($roleGuides as $rg)
-                                    <div class="col-sm-6">
-                                        <a href="{{ route('articles.show', $rg['slug']) }}"
-                                            class="d-flex align-items-start gap-3 p-3 rounded-4 border bg-white h-100 card-effect">
-                                            <div class="w-60px h-60px rounded-circle bg-light d-center flex-shrink-0 border">
-                                                @include('landing.partials.mlbb-role-icon', [
-                                                    'role' => $rg['key'],
-                                                    'size' => 42,
-                                                    'class' => 'icon',
-                                                ])
-                                            </div>
-                                            <div>
-                                                <span class="fs-12 fw-semibold text-clr d-block">{{ $rg['short_badge'] }}</span>
-                                                <h5 class="fw-semibold text-black mb-1 fs-18">{{ $rg['label'] }}</h5>
-                                                <p class="fs-14 text-clr mb-0">
-                                                    {{ \Illuminate\Support\Str::limit($rg['subtitle'], 78) }}
-                                                </p>
-                                            </div>
-                                        </a>
-                                    </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-
                     <div class="same-space40">
                         @if (isset($articles) && count($articles) > 0)
                             @foreach ($articles as $index => $item)
@@ -292,51 +251,8 @@
                             </div>
                         </div>
 
-                        <!-- Turnamen Tersedia -->
-                        <div class="details-common-box wow fadeInUp" data-wow-delay=".8s">
-                            <h4 class="text-black fw-semibold mb-lg-3 mb-3">Turnamen Aktif</h4>
-                            <ul class="cate-listing d-flex flex-column gap-xl-3 gap-2">
-                                @if (isset($openTournaments) && count($openTournaments) > 0)
-                                    @foreach ($openTournaments as $idx => $ot)
-                                        <li>
-                                            <a href="{{ route('tournaments.show', $ot->id) }}"
-                                                class="d-flex cate-item align-items-center border rounded-pill justify-content-between gap-2 p-2">
-                                                <div class="d-flex align-items-center gap-2">
-                                                    <div class="icon w-44px h-44px rounded-circle d-center">
-                                                        <img src="{{ !empty($ot->game?->logo) ? asset('storage/' . $ot->game->logo) : asset('assets/landing/img/inner/cate' . (($idx % 5) + 1) . '.jpg') }}"
-                                                            alt="{{ $ot->name }}" class="rounded-circle">
-                                                    </div>
-                                                    <div>
-                                                        <span class="fs-15 fw-semibold text-black d-block">{{ \Illuminate\Support\Str::limit($ot->name, 22) }}</span>
-                                                        <span class="fs-12 text-clr">Mobile Legends: Bang Bang</span>
-                                                    </div>
-                                                </div>
-                                                <img src="{{ asset('assets/landing/img/icons/right-arrow.png') }}"
-                                                    alt="arrow" class="pe-3">
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                @else
-                                    <li>
-                                        <a href="{{ route('tournaments') }}"
-                                            class="d-flex cate-item align-items-center border rounded-pill justify-content-between gap-2 p-2">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <div class="icon w-44px h-44px rounded-circle d-center">
-                                                    <img src="{{ asset('assets/landing/img/inner/cate1.jpg') }}"
-                                                        alt="Turnamen" class="rounded-circle">
-                                                </div>
-                                                <span class="fs-16 text-uppercase text-clr">Lihat Semua Turnamen</span>
-                                            </div>
-                                            <img src="{{ asset('assets/landing/img/icons/right-arrow.png') }}"
-                                                alt="arrow" class="pe-3">
-                                        </a>
-                                    </li>
-                                @endif
-                            </ul>
-                        </div>
-
                         <!-- Banner Pendaftaran Turnamen -->
-                        <div class="details-common-box p-0 wow fadeInUp" data-wow-delay="1s">
+                        <div class="details-common-box p-0 wow fadeInUp" data-wow-delay="0.8s">
                             <div class="offer-card fix h-100 rounded-4 position-relative wow fadeInUp"
                                 data-wow-delay="0.3s">
                                 <a href="{{ route('tournaments') }}" class="w-100">

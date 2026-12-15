@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\BracketController as AdminBracketController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\MatchController as AdminMatchController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Admin\TournamentController as AdminTournamentController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Landing\ResultController;
 use App\Http\Controllers\Landing\ScheduleController;
 use App\Http\Controllers\Landing\TournamentController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\PaymentController as UserPaymentController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
 use App\Http\Controllers\User\RegistrationController as UserRegistrationController;
 use App\Http\Controllers\User\TeamController as UserTeamController;
@@ -66,11 +69,14 @@ Route::middleware(['auth', 'check.blacklist', 'role:user'])
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
         Route::get('/profil', [UserProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profil', [UserProfileController::class, 'update'])->name('profile.update');
+        Route::delete('/profil', [UserProfileController::class, 'destroy'])->name('profile.destroy');
 
         Route::get('/tim', [UserTeamController::class, 'index'])->name('teams.index');
         Route::get('/tim/buat', [UserTeamController::class, 'create'])->name('teams.create');
         Route::post('/tim', [UserTeamController::class, 'store'])->name('teams.store');
         Route::get('/tim/{team}', [UserTeamController::class, 'show'])->name('teams.show');
+        Route::put('/tim/{team}', [UserTeamController::class, 'update'])->name('teams.update');
+        Route::patch('/tim/{team}/transfer-captain', [UserTeamController::class, 'transferCaptain'])->name('teams.transfer-captain');
         Route::post('/tim/{team}/invite', [UserTeamController::class, 'inviteMember'])->name('teams.invite');
         Route::patch('/undangan/{member}/respond', [UserTeamController::class, 'respondInvitation'])->name('teams.respond');
         Route::delete('/tim/{team}/anggota/{member}', [UserTeamController::class, 'removeMember'])->name('teams.remove-member');
@@ -79,6 +85,12 @@ Route::middleware(['auth', 'check.blacklist', 'role:user'])
         Route::get('/turnamen', [UserTournamentController::class, 'index'])->name('tournaments.index');
         Route::get('/pendaftaran', [UserRegistrationController::class, 'index'])->name('registrations.index');
         Route::post('/turnamen/{tournament}/daftar', [UserRegistrationController::class, 'store'])->name('registrations.store');
+
+        // Payment Gateway Simulator Sandbox (Peserta)
+        Route::get('/pembayaran', [UserPaymentController::class, 'index'])->name('payments.index');
+        Route::get('/pembayaran/{payment}', [UserPaymentController::class, 'show'])->name('payments.show');
+        Route::post('/pembayaran/{payment}/checkout', [UserPaymentController::class, 'checkout'])->name('payments.checkout');
+        Route::post('/pembayaran/{payment}/simulate', [UserPaymentController::class, 'simulate'])->name('payments.simulate');
     });
 
 // Panel Admin / Panitia
@@ -86,10 +98,11 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/admin/profil', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/admin/profil', [AdminProfileController::class, 'update'])->name('profile.update');
 
         // Manajemen Artikel
         Route::resource('admin/articles', AdminArticleController::class)
-            ->except(['show'])
             ->names('articles');
 
         // Manajemen Game
@@ -124,6 +137,12 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
             ->name('registrations.reject-or-dq');
         Route::delete('/admin/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])
             ->name('registrations.destroy');
+
+        // Manajemen Pembayaran Sandbox
+        Route::get('/admin/payments', [AdminPaymentController::class, 'index'])
+            ->name('payments.index');
+        Route::post('/admin/payments/{payment}/simulate', [AdminPaymentController::class, 'simulateWebhook'])
+            ->name('payments.simulate');
 
         // Manajemen Bracket
         Route::get('/admin/brackets/{tournament?}', [AdminBracketController::class, 'show'])->name('brackets.show');

@@ -396,9 +396,6 @@
                                 <a href="{{ route('tournaments') }}" class="theme-btn rounded-pill justify-content-center">
                                     Daftar Turnamen
                                 </a>
-                                <a href="{{ route('leaderboard') }}" class="theme-btn btn-outline-blak rounded-pill justify-content-center">
-                                    Lihat Leaderboard
-                                </a>
                             </div>
                         </div>
                     </div>

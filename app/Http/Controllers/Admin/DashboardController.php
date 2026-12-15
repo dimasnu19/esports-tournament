@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Game;
+use App\Models\Payment;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
@@ -30,6 +31,8 @@ class DashboardController extends Controller
             'scheduled_matches' => TournamentMatch::where('status', 'scheduled')->count(),
             'total_games' => Game::count(),
             'total_articles' => Article::count(),
+            'paid_revenue' => (int) Payment::where('status', 'paid')->sum('amount'),
+            'pending_payments' => Payment::whereIn('status', ['unpaid', 'pending'])->count(),
         ];
 
         $recentRegistrations = Registration::with(['tournament', 'team.captain', 'team.acceptedMembers'])

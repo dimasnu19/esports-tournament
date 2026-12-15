@@ -67,20 +67,10 @@
                                     Artikel & Pengumuman
                                 </a>
                             </li>
-                            <li>
-                                <a href="{{ route('leaderboard') }}" class="text-white opacity-75 fw-light link-effect">
-                                    Leaderboard Juara
-                                </a>
-                            </li>
                             @auth
                                 <li>
-                                    <a href="{{ route('history') }}" class="text-white opacity-75 fw-light link-effect">
-                                        Riwayat Event & Title
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ route('dashboard') }}" class="text-white opacity-75 fw-light link-effect">
-                                        Dashboard Saya
+                                    <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}" class="text-white opacity-75 fw-light link-effect">
+                                        {{ auth()->user()->role === 'admin' ? 'Dashboard Admin' : 'Profil Saya' }}
                                     </a>
                                 </li>
                             @else
@@ -111,8 +101,8 @@
                         </p>
                         <div class="d-flex flex-column gap-2">
                             @auth
-                                <a href="{{ route('dashboard') }}" class="theme-btn w-100 theme-border d-center gap-2">
-                                    Buka Dashboard <i class="fa-solid fa-arrow-right"></i>
+                                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}" class="theme-btn w-100 theme-border d-center gap-2">
+                                    {{ auth()->user()->role === 'admin' ? 'Buka Dashboard' : 'Buka Profil' }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>
                             @else
                                 <a href="{{ route('register') }}" class="theme-btn w-100 theme-border d-center gap-2">

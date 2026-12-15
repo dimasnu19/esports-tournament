@@ -40,26 +40,10 @@
                         class="text-white fs-15 fw-semibold link-effect {{ request()->routeIs('articles*') ? 'text-decoration-underline' : '' }}">
                         Artikel
                     </a>
-                    <a href="{{ route('leaderboard') }}"
-                        class="text-white fs-15 fw-semibold link-effect {{ request()->routeIs('leaderboard') ? 'text-decoration-underline' : '' }}">
-                        Leaderboard
-                    </a>
-                    @auth
-                        <a href="{{ route('history') }}"
-                            class="text-white fs-15 fw-semibold link-effect {{ request()->routeIs('history') ? 'text-decoration-underline' : '' }}">
-                            Riwayat Event
-                        </a>
-                    @endauth
                 </nav>
 
-                <!-- Logo Mobile & Akses Cepat -->
+                <!-- Logo Mobile -->
                 <div class="header-left d-xl-none">
-                    <a href="{{ route('tournaments') }}"
-                        class="d-lg-none d-flex tolly-icon-hover tolly-icon position-relative w-40px h-40px border-white rounded-circle d-center text-white"
-                        title="Turnamen Aktif">
-                        <i class="fa-solid fa-trophy fs-16"></i>
-                        <span class="count-quan d-center">{{ $activeTournamentsCount ?? '00' }}</span>
-                    </a>
                     <div class="logo">
                         <a href="{{ route('home') }}" class="header-logo">
                             <img src="{{ asset('assets/landing/img/logo/logo-white.png') }}"
@@ -70,24 +54,11 @@
 
                 <!-- Akses Cepat Desktop & Autentikasi -->
                 <div class="d-lg-flex d-none align-items-center gap-2">
-                    <a href="{{ route('tournaments') }}"
-                        class="tolly-icon tolly-icon-hover position-relative w-40px h-40px border-white rounded-circle d-center text-white"
-                        title="Turnamen Aktif">
-                        <i class="fa-solid fa-trophy fs-16"></i>
-                        <span class="count-quan d-center">{{ $activeTournamentsCount ?? '00' }}</span>
-                    </a>
-
                     @auth
-                        <a href="{{ route('history') }}"
-                            class="border-white tolly-icon-hover rounded-pill d-center gap-2 fw-bold text-white fs-14 h-40px px-3"
-                            title="Riwayat Event & Title Juara">
-                            <i class="fa-solid fa-medal"></i>
-                            Riwayat
-                        </a>
-                        <a href="{{ route('dashboard') }}"
+                        <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('user.dashboard') }}"
                             class="border-white tolly-icon-hover rounded-pill d-center gap-2 fw-bold text-white fs-14 h-40px px-3">
-                            <i class="fa-solid fa-gauge-high"></i>
-                            Dashboard
+                            <i class="fa-solid {{ auth()->user()->role === 'admin' ? 'fa-gauge-high' : 'fa-user' }}"></i>
+                            {{ auth()->user()->role === 'admin' ? 'Dashboard Admin' : 'Profil' }}
                         </a>
                         <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
                             @csrf

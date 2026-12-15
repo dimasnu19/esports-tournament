@@ -157,11 +157,6 @@
                         <input class="fs-14 w-100 py-2 px-2 border-0" type="text" name="search"
                             value="{{ request('search') }}" placeholder="Cari nama event Mobile Legends...">
                         <div class="d-flex align-items-center gap-xl-4 gap-3 ms-auto">
-                            <a href="{{ route('leaderboard') }}"
-                                class="d-flex align-items-center gap-2 text-title fw-medium cursor-pointer text-nowrap">
-                                <i class="fa-solid fa-ranking-star"></i>
-                                <span class="d-sm-block fs-16 d-none fw-medium text-title">Leaderboard</span>
-                            </a>
                             <button type="submit"
                                 class="theme-btn py-2 px-3 fw-500 text-capitalize d-center gap-2 rounded-pill">
                                 <i class="fa-solid fa-magnifying-glass fs-14"></i>
@@ -171,9 +166,22 @@
                     </form>
                 </div>
 
-                <!-- Pemilihan Role / Posisi MLBB (Open Recruitment & Statistik Pemain) -->
+                <!-- Pemilihan Role / Posisi MLBB (Dikelola dari Artikel/Berita Admin) -->
                 @php
-                    $mlbbRoles = \App\Support\MlbbRoleGuide::all();
+                    $defaultRoles = \App\Support\MlbbRoleGuide::all();
+                    $delays = ['0.5s', '0.6s', '0.7s', '0.8s', '0.9s', '1.0s'];
+                    if (isset($roleArticles) && $roleArticles->isNotEmpty()) {
+                        $mlbbRoles = $roleArticles->values()->map(function ($art, $idx) use ($delays) {
+                            return [
+                                'key' => $art->meta_key ?: 'roamer',
+                                'slug' => $art->slug,
+                                'label' => $art->title,
+                                'delay' => $delays[$idx % count($delays)],
+                            ];
+                        })->all();
+                    } else {
+                        $mlbbRoles = $defaultRoles;
+                    }
                 @endphp
                 <div
                     class="hero-menu-wrap flex-wrap max-w-750 mx-auto d-flex justify-content-md-between justify-content-center gap-3 pt-3">
@@ -205,44 +213,64 @@
             class="hero1-shape-end position-absolute d-sm-block d-none">
     </section>
 
-    <!-- Sponsor & Partner Resmi Section Start -->
+    <!-- Sponsor & Partner Resmi Section Start (Dikelola dari Artikel/Berita Admin) -->
     <section class="offer-section position-relative pt-80 pb-80 fix">
         <div class="container">
             @php
-                $sponsorBanners = [
-                    [
-                        'type' => 'dana',
-                        'col_class' => 'col-md-6 col-lg-4',
-                        'badge' => 'DANA x Warkopoli',
-                        'title' => 'TURNAMEN DANA X WARKOPOLI',
-                        'cta' => 'Daftar & Bayar Praktis Pakai DANA',
-                        'url' => 'https://www.dana.id',
-                        'delay' => '0.5s',
-                    ],
-                    [
-                        'type' => 'codashop',
-                        'col_class' => 'col-md-6 col-lg-4',
-                        'badge' => 'Official Top-Up Partner',
-                        'title' => 'TOP UP DIAMOND MLBB KILAT',
-                        'cta' => 'Diskon & Cashback Spesial Peserta',
-                        'url' => 'https://www.codashop.com/id-id/mobile-legends',
-                        'delay' => '0.7s',
-                    ],
-                    [
-                        'type' => 'duniagames',
-                        'col_class' => 'col-md-12 col-lg-4',
-                        'badge' => 'Official Gaming Partner',
-                        'title' => 'MABAR ANTI LAG & GEAR PRO',
-                        'cta' => 'Cek Promo Paket Gaming & Aksesoris',
-                        'url' => 'https://duniagames.co.id',
-                        'delay' => '0.9s',
-                    ],
-                ];
+                $colClasses = ['col-md-6 col-lg-4', 'col-md-6 col-lg-4', 'col-md-12 col-lg-4'];
+                $sponsorDelays = ['0.5s', '0.7s', '0.9s'];
+                if (isset($sponsorArticles) && $sponsorArticles->isNotEmpty()) {
+                    $sponsorBanners = $sponsorArticles->values()->map(function ($art, $idx) use ($colClasses, $sponsorDelays) {
+                        return [
+                            'type' => $art->meta_key ?: 'dana',
+                            'col_class' => $colClasses[$idx % count($colClasses)],
+                            'badge' => $art->badge_label ?: 'Sponsor Event',
+                            'title' => $art->title,
+                            'cta' => $art->cta_text ?: 'Lihat Detail Promo',
+                            'url' => $art->external_url ?: route('articles.show', $art->slug),
+                            'is_external' => !empty($art->external_url),
+                            'delay' => $sponsorDelays[$idx % count($sponsorDelays)],
+                        ];
+                    })->all();
+                } else {
+                    $sponsorBanners = [
+                        [
+                            'type' => 'dana',
+                            'col_class' => 'col-md-6 col-lg-4',
+                            'badge' => 'DANA x Warkopoli',
+                            'title' => 'TURNAMEN DANA X WARKOPOLI',
+                            'cta' => 'Daftar & Bayar Praktis Pakai DANA',
+                            'url' => 'https://www.dana.id',
+                            'is_external' => true,
+                            'delay' => '0.5s',
+                        ],
+                        [
+                            'type' => 'codashop',
+                            'col_class' => 'col-md-6 col-lg-4',
+                            'badge' => 'Official Top-Up Partner',
+                            'title' => 'TOP UP DIAMOND MLBB KILAT',
+                            'cta' => 'Diskon & Cashback Spesial Peserta',
+                            'url' => 'https://www.codashop.com/id-id/mobile-legends',
+                            'is_external' => true,
+                            'delay' => '0.7s',
+                        ],
+                        [
+                            'type' => 'duniagames',
+                            'col_class' => 'col-md-12 col-lg-4',
+                            'badge' => 'Official Gaming Partner',
+                            'title' => 'MABAR ANTI LAG & GEAR PRO',
+                            'cta' => 'Cek Promo Paket Gaming & Aksesoris',
+                            'url' => 'https://duniagames.co.id',
+                            'is_external' => true,
+                            'delay' => '0.9s',
+                        ],
+                    ];
+                }
             @endphp
             <div class="row g-4">
                 @foreach ($sponsorBanners as $banner)
                     <div class="{{ $banner['col_class'] }}">
-                        <a href="{{ $banner['url'] }}" target="_blank" rel="noopener noreferrer"
+                        <a href="{{ $banner['url'] }}"@if (!empty($banner['is_external'])) target="_blank" rel="noopener noreferrer"@endif
                             class="sponsor-banner-card sponsor-banner-card--{{ $banner['type'] }} h-100 wow fadeInUp"
                             data-wow-delay="{{ $banner['delay'] }}"
                             aria-label="{{ $banner['title'] }} - Buka situs eksternal di tab baru">

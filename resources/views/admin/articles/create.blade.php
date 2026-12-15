@@ -6,7 +6,7 @@
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Tambah Artikel Baru</h4>
+            <h4 class="mb-0 font-size-18">Tambah Artikel / Konten Baru</h4>
             <div class="page-title-right">
                 <a href="{{ route('admin.articles.index') }}" class="btn btn-light">Kembali</a>
             </div>
@@ -20,11 +20,54 @@
             <div class="card-body">
                 <form action="{{ route('admin.articles.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <div class="form-group">
-                        <label for="title">Judul Artikel <span class="text-danger">*</span></label>
-                        <input type="text" name="title" id="title" class="form-control @error('title') is-invalid @enderror"
-                               value="{{ old('title') }}" placeholder="Masukkan judul artikel" required>
-                        @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label for="title">Judul Artikel / Banner <span class="text-danger">*</span></label>
+                                <input type="text" name="title" id="title" class="form-control @error('title') is-invalid @enderror"
+                                       value="{{ old('title') }}" placeholder="Masukkan judul artikel, role MLBB, atau sponsor" required>
+                                @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="category">Kategori Konten</label>
+                                <select name="category" id="category" class="form-control @error('category') is-invalid @enderror">
+                                    <option value="news" {{ old('category', 'news') === 'news' ? 'selected' : '' }}>Artikel &amp; Berita</option>
+                                    <option value="role" {{ old('category') === 'role' ? 'selected' : '' }}>Role MLBB</option>
+                                    <option value="sponsor" {{ old('category') === 'sponsor' ? 'selected' : '' }}>Sponsor Event</option>
+                                </select>
+                                @error('category') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="badge_label">Badge / Label Singkat (Opsional)</label>
+                                <input type="text" name="badge_label" id="badge_label" class="form-control @error('badge_label') is-invalid @enderror"
+                                       value="{{ old('badge_label') }}" placeholder="Contoh: DANA x Warkopoli">
+                                @error('badge_label') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="cta_text">Subjudul / Teks CTA (Opsional)</label>
+                                <input type="text" name="cta_text" id="cta_text" class="form-control @error('cta_text') is-invalid @enderror"
+                                       value="{{ old('cta_text') }}" placeholder="Contoh: Daftar & Bayar Praktis">
+                                @error('cta_text') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="external_url">URL Kunjungi Sponsor (Opsional)</label>
+                                <input type="url" name="external_url" id="external_url" class="form-control @error('external_url') is-invalid @enderror"
+                                       value="{{ old('external_url') }}" placeholder="https://contoh.com">
+                                @error('external_url') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
                     </div>
 
                     <div class="form-group">

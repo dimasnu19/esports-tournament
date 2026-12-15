@@ -4,15 +4,14 @@
 
 @section('styles')
 <style>
-    /* Visual Pohon Bracket Turnamen MLBB (Pure CSS Flexbox Connector Tree) */
+    /* Pohon Bracket Turnamen MLBB menyesuaikan warna CSS template Admin */
     .mlbb-arena-wrap {
-        background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #111827 100%);
-        border-radius: 12px;
-        padding: 20px;
-        color: #f8fafc;
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 0.35rem;
+        padding: 18px;
+        color: #495057;
         overflow-x: auto;
-        border: 1px solid rgba(245, 158, 11, 0.25);
-        box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
     }
     .mlbb-tree {
         display: flex;
@@ -23,8 +22,8 @@
     .mlbb-col {
         display: flex;
         flex-direction: column;
-        width: 248px;
-        margin-right: 44px;
+        width: 244px;
+        margin-right: 42px;
         flex-shrink: 0;
     }
     .mlbb-col--champion {
@@ -32,28 +31,30 @@
         margin-right: 0;
     }
     .mlbb-col-head {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(245, 158, 11, 0.35);
-        border-radius: 8px;
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-top: 3px solid #3b5de7;
+        border-radius: 0.25rem;
         padding: 8px 12px;
         margin-bottom: 16px;
         text-align: center;
-        min-height: 54px;
+        min-height: 52px;
         display: flex;
         flex-direction: column;
         justify-content: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
     .mlbb-col-head-title {
         font-size: 12px;
         font-weight: 700;
-        letter-spacing: 0.7px;
+        letter-spacing: 0.5px;
         text-transform: uppercase;
-        color: #fbbf24;
+        color: #3b5de7;
         line-height: 1.2;
     }
     .mlbb-col-head-sub {
         font-size: 11px;
-        color: #cbd5e1;
+        color: #74788d;
         margin-top: 2px;
     }
     .mlbb-col-body {
@@ -76,84 +77,79 @@
         position: relative;
         padding: 8px 0;
     }
-    /* Garis masuk dari ronde sebelumnya */
     .mlbb-slot.has-in::before {
         content: "";
         position: absolute;
-        left: -22px;
+        left: -21px;
         top: 50%;
-        width: 22px;
-        border-top: 2px solid rgba(245, 158, 11, 0.75);
+        width: 21px;
+        border-top: 2px solid #ced4da;
     }
-    /* Garis keluar pasangan atas (───┐) */
     .mlbb-slot--top::after {
         content: "";
         position: absolute;
-        right: -22px;
+        right: -21px;
         top: 50%;
         bottom: 0;
-        width: 22px;
-        border-top: 2px solid rgba(245, 158, 11, 0.75);
-        border-right: 2px solid rgba(245, 158, 11, 0.75);
-        border-top-right-radius: 6px;
+        width: 21px;
+        border-top: 2px solid #ced4da;
+        border-right: 2px solid #ced4da;
+        border-top-right-radius: 4px;
     }
-    /* Garis keluar pasangan bawah (───┘) */
     .mlbb-slot--bottom::after {
         content: "";
         position: absolute;
-        right: -22px;
+        right: -21px;
         top: 0;
         bottom: 50%;
-        width: 22px;
-        border-bottom: 2px solid rgba(245, 158, 11, 0.75);
-        border-right: 2px solid rgba(245, 158, 11, 0.75);
-        border-bottom-right-radius: 6px;
+        width: 21px;
+        border-bottom: 2px solid #ced4da;
+        border-right: 2px solid #ced4da;
+        border-bottom-right-radius: 4px;
     }
-    /* Garis lurus keluar dari Final menuju Champion */
     .mlbb-slot--final::after {
         content: "";
         position: absolute;
-        right: -22px;
+        right: -21px;
         top: 50%;
-        width: 22px;
-        border-top: 2px solid #fbbf24;
+        width: 21px;
+        border-top: 2px solid #3b5de7;
     }
     .mlbb-card {
         width: 100%;
-        background: #1e293b;
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 8px;
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 0.25rem;
         overflow: hidden;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-        transition: border-color 0.2s ease, transform 0.2s ease;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05);
+        transition: border-color 0.2s ease;
     }
     .mlbb-card:hover {
-        border-color: #fbbf24;
+        border-color: #3b5de7;
     }
     .mlbb-card--bye {
         border-style: dashed;
-        border-color: rgba(148, 163, 184, 0.35);
-        background: rgba(30, 41, 59, 0.72);
+        border-color: #ced4da;
+        background-color: #fcfcfd;
     }
     .mlbb-card--grandfinal {
-        border-color: rgba(251, 191, 36, 0.75);
-        box-shadow: 0 0 20px rgba(245, 158, 11, 0.18);
+        border-color: #f1b44c;
+        border-width: 2px;
     }
     .mlbb-card-meta {
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 5px 10px;
-        background: rgba(15, 23, 42, 0.75);
+        background-color: #f1f5f7;
         font-size: 11px;
-        color: #94a3b8;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        color: #74788d;
+        border-bottom: 1px solid #e9ecef;
     }
     .mlbb-bo-pill {
-        background: rgba(245, 158, 11, 0.18);
-        color: #fbbf24;
-        border: 1px solid rgba(245, 158, 11, 0.4);
-        border-radius: 4px;
+        background-color: rgba(59, 93, 231, 0.12);
+        color: #3b5de7;
+        border-radius: 3px;
         padding: 1px 6px;
         font-size: 10px;
         font-weight: 700;
@@ -164,20 +160,20 @@
         justify-content: space-between;
         padding: 7px 10px;
         font-size: 12.5px;
-        color: #e2e8f0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        color: #343a40;
+        border-bottom: 1px solid #f1f5f7;
     }
     .mlbb-team-row:last-child {
         border-bottom: none;
     }
     .mlbb-team-row.is-winner {
-        background: linear-gradient(90deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.04) 100%);
-        color: #ffffff;
+        background-color: rgba(52, 195, 143, 0.12);
+        color: #212529;
         font-weight: 700;
-        border-left: 3px solid #10b981;
+        border-left: 3px solid #34c38f;
     }
     .mlbb-team-row.is-loser {
-        opacity: 0.58;
+        opacity: 0.6;
     }
     .mlbb-team-info {
         display: flex;
@@ -189,9 +185,9 @@
     .mlbb-team-tag {
         width: 22px;
         height: 22px;
-        border-radius: 5px;
-        background: #334155;
-        color: #fbbf24;
+        border-radius: 4px;
+        background-color: #eff2f7;
+        color: #3b5de7;
         font-size: 10px;
         font-weight: 700;
         display: inline-flex;
@@ -208,8 +204,8 @@
         min-width: 24px;
         height: 22px;
         border-radius: 4px;
-        background: rgba(15, 23, 42, 0.75);
-        color: #f8fafc;
+        background-color: #eff2f7;
+        color: #495057;
         font-size: 12px;
         font-weight: 700;
         display: inline-flex;
@@ -219,31 +215,32 @@
         margin-left: 8px;
     }
     .mlbb-team-row.is-winner .mlbb-team-score {
-        background: #10b981;
-        color: #052e16;
+        background-color: #34c38f;
+        color: #ffffff;
     }
     .mlbb-card-foot {
         padding: 4px 10px;
-        background: rgba(15, 23, 42, 0.45);
+        background-color: #f8f9fa;
         font-size: 10.5px;
-        color: #94a3b8;
+        color: #74788d;
+        border-top: 1px solid #f1f5f7;
         display: flex;
         justify-content: space-between;
         align-items: center;
     }
     .mlbb-champion-box {
         width: 100%;
-        background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.92) 100%);
-        border: 2px solid #fbbf24;
-        border-radius: 10px;
+        background-color: #ffffff;
+        border: 2px solid #f1b44c;
+        border-radius: 0.35rem;
         padding: 16px 12px;
         text-align: center;
-        box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+        box-shadow: 0 0.25rem 0.75rem rgba(241, 180, 76, 0.16);
     }
     .mlbb-third-wrap {
         margin-top: 18px;
         padding-top: 16px;
-        border-top: 1px dashed rgba(148, 163, 184, 0.25);
+        border-top: 1px dashed #ced4da;
         display: flex;
         justify-content: flex-end;
     }
@@ -353,8 +350,8 @@
                                     {{ $tournament->is_bracket_published ? 'Sembunyikan Bracket' : 'Publikasikan Bracket' }}
                                 </button>
                             </form>
-                            <a href="{{ route('admin.matches.index', ['tournament_id' => $tournament->id]) }}" class="btn btn-outline-primary mr-1">
-                                Atur Jadwal
+                            <a href="{{ route('admin.tournaments.show', $tournament) }}" class="btn btn-outline-primary mr-1">
+                                Detail &amp; Jadwal Turnamen
                             </a>
                             <a href="{{ route('admin.matches.results', ['tournament_id' => $tournament->id]) }}" class="btn btn-outline-info">
                                 Input Skor
@@ -507,7 +504,7 @@
                                                 <div class="mlbb-champion-box">
                                                     <i class="mdi mdi-ticket-confirmation text-warning" style="font-size: 28px;"></i>
                                                     <div class="small text-uppercase text-warning font-weight-bold mt-1">Lolos Playoff</div>
-                                                    <div class="h6 text-white font-weight-bold mb-0 mt-1">
+                                                    <div class="h6 text-dark font-weight-bold mb-0 mt-1">
                                                         {{ $waveFinalMatch?->winner?->name ?? 'Menunggu Juara Wave' }}
                                                     </div>
                                                 </div>
@@ -675,10 +672,10 @@
                                     <div class="mlbb-champion-box">
                                         <i class="mdi mdi-trophy-award text-warning" style="font-size: 34px;"></i>
                                         <div class="small text-uppercase text-warning font-weight-bold mt-1">Title Juara 1</div>
-                                        <div class="h5 text-white font-weight-bold mb-1 mt-1">
+                                        <div class="h5 text-dark font-weight-bold mb-1 mt-1">
                                             {{ $finalMatch?->winner?->name ?? 'TBD' }}
                                         </div>
-                                        <small class="text-light opacity-75">{{ $tournament->name }}</small>
+                                        <small class="text-muted">{{ $tournament->name }}</small>
                                     </div>
                                 </div>
                             </div>

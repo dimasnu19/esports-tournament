@@ -48,7 +48,7 @@ class WavePlayoffAndParticipantTest extends TestCase
         $this->get(route('user.profile.edit'))->assertOk();
         $this->get(route('user.teams.index'))->assertOk();
         $this->get(route('user.tournaments.index'))->assertOk();
-        $this->get(route('user.registrations.index'))->assertOk();
+        $this->get(route('user.registrations.index'))->assertRedirect(route('user.tournaments.index'));
 
         // Buat tim baru
         $this->post(route('user.teams.store'), [
@@ -78,7 +78,7 @@ class WavePlayoffAndParticipantTest extends TestCase
         $openTour = Tournament::where('status', 'open')->firstOrFail();
         $this->actingAs($captain)
             ->post(route('user.registrations.store', $openTour), ['wave_number' => 1])
-            ->assertRedirect(route('user.registrations.index'))
+            ->assertRedirect(route('user.tournaments.index'))
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('registrations', [

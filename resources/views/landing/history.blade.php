@@ -72,9 +72,6 @@
                         <a href="{{ route('tournaments') }}" class="theme-btn rounded-pill py-2 px-4 fs-14">
                             Cari Turnamen <i class="fa-solid fa-arrow-right ms-1"></i>
                         </a>
-                        <a href="{{ route('leaderboard') }}" class="theme-btn btn-outline-blak rounded-pill py-2 px-4 fs-14">
-                            Lihat Leaderboard
-                        </a>
                     </div>
                 </div>
 

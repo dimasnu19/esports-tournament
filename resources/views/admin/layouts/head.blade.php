@@ -14,5 +14,15 @@
     <link href="{{ asset('assets/admin/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/admin/css/theme.min.css') }}" rel="stylesheet" type="text/css" />
 
+    <style>
+        .form-control::placeholder,
+        input::placeholder,
+        textarea::placeholder {
+            color: #9ca3af !important;
+            opacity: 0.72 !important;
+            font-style: italic;
+        }
+    </style>
+
     @yield('styles')
 </head>

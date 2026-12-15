@@ -8,23 +8,28 @@ use App\Models\Registration;
 use App\Models\Team;
 use App\Models\TeamMember;
 use App\Models\User;
+use App\Services\EventHistoryService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class TeamController extends Controller
 {
-    public function index(): View
+    public function index(EventHistoryService $historyService): View
     {
         $user = Auth::user();
 
-        $activeTeam = Team::with(['game', 'captain', 'acceptedMembers.user'])
+        $activeTeam = Team::with(['game', 'captain', 'members.user', 'registrations.tournament', 'registrations.payment'])
             ->where('captain_id', $user->id)
             ->orWhereHas('acceptedMembers', fn ($q) => $q->where('user_id', $user->id))
             ->first();
+
+        $isCaptain = $activeTeam && (int) $activeTeam->captain_id === (int) $user->id;
+        $isLocked = $activeTeam ? $this->isTeamRosterLocked($activeTeam) : false;
 
         $pendingInvitations = TeamMember::with(['team.game', 'team.captain'])
             ->where('user_id', $user->id)
@@ -32,7 +37,16 @@ class TeamController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.participant.teams.index', compact('activeTeam', 'pendingInvitations'));
+        $historyData = $historyService->getUserEventHistory((int) $user->id);
+        $wonTitles = $historyData['titles'];
+
+        return view('landing.participant.teams.index', compact(
+            'activeTeam',
+            'isCaptain',
+            'isLocked',
+            'pendingInvitations',
+            'wonTitles'
+        ));
     }
 
     public function create(): View|RedirectResponse
@@ -50,7 +64,7 @@ class TeamController extends Controller
             ]
         );
 
-        return view('admin.participant.teams.create', compact('defaultGame'));
+        return view('landing.participant.teams.create', compact('defaultGame'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -108,7 +122,7 @@ class TeamController extends Controller
             ->with('success', "Tim {$team->name} berhasil dibuat! Undang 4 anggota lain agar roster berjumlah 5 pemain.");
     }
 
-    public function show(Team $team): View|RedirectResponse
+    public function show(Team $team, EventHistoryService $historyService): View|RedirectResponse
     {
         $user = Auth::user();
 
@@ -119,10 +133,97 @@ class TeamController extends Controller
             abort(403, 'Anda tidak tergabung dalam tim ini.');
         }
 
-        $team->load(['game', 'captain', 'members.user', 'registrations.tournament']);
+        $team->load(['game', 'captain', 'members.user', 'registrations.tournament', 'registrations.payment']);
+        $isCaptain = (int) $team->captain_id === (int) $user->id;
         $isLocked = $this->isTeamRosterLocked($team);
+        $wonTitles = $historyService->getUserEventHistory((int) $user->id)['titles'];
 
-        return view('admin.participant.teams.show', compact('team', 'isLocked'));
+        return view('landing.participant.teams.show', compact('team', 'isCaptain', 'isLocked', 'wonTitles'));
+    }
+
+    public function update(Request $request, Team $team): RedirectResponse
+    {
+        $user = Auth::user();
+        if ((int) $team->captain_id !== (int) $user->id) {
+            abort(403, 'Hanya kapten tim yang dapat mengubah nama dan logo tim.');
+        }
+
+        if ($this->isTeamRosterLocked($team)) {
+            return back()->with('error', 'Data tim terkunci karena tim berstatus Approved pada turnamen yang sedang Ongoing.');
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('teams', 'name')->ignore($team->id)],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
+        ]);
+
+        $logoPath = $team->logo;
+
+        if ($request->boolean('remove_logo') && $logoPath) {
+            Storage::disk('public')->delete($logoPath);
+            $logoPath = null;
+        }
+
+        if ($request->hasFile('logo')) {
+            if ($logoPath) {
+                Storage::disk('public')->delete($logoPath);
+            }
+            $logoPath = $request->file('logo')->store('teams', 'public');
+        }
+
+        $team->update([
+            'name' => $validated['name'],
+            'logo' => $logoPath,
+        ]);
+
+        return back()->with('success', "Informasi tim {$team->name} berhasil diperbarui.");
+    }
+
+    public function transferCaptain(Request $request, Team $team): RedirectResponse
+    {
+        $user = Auth::user();
+        if ((int) $team->captain_id !== (int) $user->id) {
+            abort(403, 'Hanya kapten tim yang dapat menyerahkan wewenang kapten.');
+        }
+
+        if ($this->isTeamRosterLocked($team)) {
+            return back()->with('error', 'Wewenang kapten tidak dapat dialihkan selama tim berstatus Approved pada turnamen Ongoing.');
+        }
+
+        $validated = $request->validate([
+            'new_captain_id' => ['required', 'integer'],
+        ]);
+
+        $newCaptainId = (int) $validated['new_captain_id'];
+        if ($newCaptainId === (int) $team->captain_id) {
+            return back()->with('error', 'Akun tersebut sudah menjadi kapten tim ini.');
+        }
+
+        $targetMember = $team->members()
+            ->with('user')
+            ->where('user_id', $newCaptainId)
+            ->where('status', 'accepted')
+            ->first();
+
+        if (!$targetMember || !$targetMember->user) {
+            return back()->with('error', 'Calon kapten harus merupakan anggota aktif (accepted) di dalam tim ini.');
+        }
+
+        if ($targetMember->user->is_blacklisted) {
+            return back()->with('error', 'Anggota tersebut berstatus blacklist dan tidak dapat menerima wewenang kapten.');
+        }
+
+        DB::transaction(function () use ($team, $user, $newCaptainId) {
+            TeamMember::firstOrCreate(
+                ['team_id' => $team->id, 'user_id' => $user->id],
+                ['status' => 'accepted']
+            );
+
+            $team->update(['captain_id' => $newCaptainId]);
+        });
+
+        return back()->with('success', "Wewenang Kapten Tim {$team->name} resmi diserahkan kepada {$targetMember->user->name} ({$targetMember->user->nickname}).");
     }
 
     public function inviteMember(Request $request, Team $team): RedirectResponse

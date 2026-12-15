@@ -40,12 +40,17 @@
                     </div>
                 </form>
 
+                <div class="alert alert-light border py-2 mb-3 small text-muted">
+                    <i class="mdi mdi-information-outline mr-1 text-primary"></i>
+                    Panitia memiliki kewenangan penuh untuk menyetujui (<strong>Terima</strong>) tim ke Wave mana pun meskipun kuota 10 tim per Wave belum penuh (maks. 10 tim/Wave).
+                </div>
+
                 <div class="table-responsive">
                     <table class="table table-centered table-striped mb-0">
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>Turnamen</th>
+                                <th>Turnamen &amp; Pembayaran</th>
                                 <th>Tim &amp; Susunan Anggota</th>
                                 <th>Status</th>
                                 <th>Catatan Admin</th>
@@ -66,7 +71,31 @@
                                     <td>{{ $registrations->firstItem() + $loop->index }}</td>
                                     <td>
                                         <div class="font-weight-semibold">{{ $reg->tournament->name }}</div>
-                                        <small class="text-muted">{{ $reg->tournament->game->name }} | Status: {{ strtoupper($reg->tournament->status) }}</small>
+                                        <small class="text-muted">
+                                            {{ $reg->tournament->game->name }} | Status: {{ strtoupper($reg->tournament->status) }}
+                                        </small>
+                                        <div class="mt-1">
+                                            @if ($reg->tournament->isPaid())
+                                                @php
+                                                    $pay = $reg->payment;
+                                                    $payBadge = match ($pay->status ?? 'unpaid') {
+                                                        'paid' => 'success',
+                                                        'pending' => 'info',
+                                                        'failed', 'expired' => 'danger',
+                                                        default => 'warning',
+                                                    };
+                                                @endphp
+                                                <span class="badge badge-dark">Berbayar: {{ $reg->tournament->formattedFee() }}</span>
+                                                <span class="badge badge-{{ $payBadge }} text-uppercase">
+                                                    {{ $pay ? $pay->status : 'UNPAID' }}
+                                                </span>
+                                                @if ($pay)
+                                                    <small class="d-block text-muted">Inv: {{ $pay->invoice_code }}</small>
+                                                @endif
+                                            @else
+                                                <span class="badge badge-soft-success">Event Gratis (Rp0)</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td>
                                         <div class="font-weight-semibold">
@@ -95,10 +124,15 @@
                                         <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline-flex align-items-center mb-1">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="wave_number" class="form-control form-control-sm mr-1" style="width: 92px;" title="Pilih Wave (otomatis jika kosong)">
+                                            <select name="wave_number" class="form-control form-control-sm mr-1" style="width: 118px;" title="Pilih Wave (otomatis jika kosong)">
                                                 <option value="">Auto Wave</option>
                                                 @for ($w = 1; $w <= 10; $w++)
-                                                    <option value="{{ $w }}" {{ (int) $reg->wave_number === $w ? 'selected' : '' }}>Wave {{ $w }}</option>
+                                                    @php
+                                                        $wFill = $reg->tournament->approvedRegistrations()->where('wave_number', $w)->count();
+                                                    @endphp
+                                                    <option value="{{ $w }}" {{ (int) $reg->wave_number === $w ? 'selected' : '' }}>
+                                                        Wave {{ $w }} ({{ $wFill }}/10)
+                                                    </option>
                                                 @endfor
                                             </select>
                                             <button type="submit" class="btn btn-sm btn-success"

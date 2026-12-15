@@ -29,7 +29,7 @@
                     <div class="dropdown d-inline-block ml-2">
                         <button type="button" class="btn header-item waves-effect waves-light" id="page-header-user-dropdown"
                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <img class="rounded-circle header-profile-user" src="{{ asset('images/admin-avatar.jpg') }}"
+                            <img class="rounded-circle header-profile-user" src="{{ auth()->user()->avatarUrl() ?? asset('images/admin-avatar.jpg') }}"
                                 style="object-fit: cover;" alt="Header Avatar">
                             <span class="d-none d-sm-inline-block ml-1">{{ auth()->user()->name }}</span>
                             <span class="badge badge-soft-primary ml-1 d-none d-md-inline-block text-uppercase">{{ auth()->user()->role }}</span>
@@ -39,6 +39,10 @@
                             <div class="dropdown-header noti-title">
                                 <h6 class="text-overflow m-0">{{ auth()->user()->nickname ?? auth()->user()->email }}</h6>
                             </div>
+                            <a class="dropdown-item d-flex align-items-center justify-content-between" href="{{ route('admin.profile.edit') }}">
+                                <span>Profil Admin</span>
+                                <i class="feather-user"></i>
+                            </a>
                             <div class="dropdown-divider"></div>
                             <form action="{{ route('logout') }}" method="POST" class="m-0">
                                 @csrf

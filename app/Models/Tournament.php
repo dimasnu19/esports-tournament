@@ -21,6 +21,8 @@ class Tournament extends Model
         'min_teams',
         'max_teams',
         'prize_info',
+        'event_type',
+        'registration_fee',
         'status',
         'is_bracket_published',
     ];
@@ -33,8 +35,23 @@ class Tournament extends Model
             'registration_deadline' => 'date',
             'min_teams' => 'integer',
             'max_teams' => 'integer',
+            'registration_fee' => 'integer',
             'is_bracket_published' => 'boolean',
         ];
+    }
+
+    public function isPaid(): bool
+    {
+        return ($this->event_type ?? 'free') === 'paid' && (int) ($this->registration_fee ?? 0) > 0;
+    }
+
+    public function formattedFee(): string
+    {
+        if (!$this->isPaid()) {
+            return 'Gratis (Rp0)';
+        }
+
+        return 'Rp ' . number_format((int) $this->registration_fee, 0, ',', '.');
     }
 
     public function game(): BelongsTo
@@ -55,5 +72,10 @@ class Tournament extends Model
     public function matches(): HasMany
     {
         return $this->hasMany(TournamentMatch::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
     }
 }

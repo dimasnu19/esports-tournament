@@ -52,8 +52,16 @@
                         <td>Min {{ $tournament->min_teams }} / Max {{ $tournament->max_teams }}</td>
                     </tr>
                     <tr>
-                        <th>Biaya Pendaftaran</th>
-                        <td>Gratis (Rp0)</td>
+                        <th>Jenis &amp; Biaya Pendaftaran</th>
+                        <td>
+                            @if ($tournament->isPaid())
+                                <span class="badge badge-warning text-dark">Event Berbayar</span>
+                                <strong class="ml-1">{{ $tournament->formattedFee() }}</strong>
+                                <small class="text-muted d-block">Via Payment Gateway Sandbox Simulator</small>
+                            @else
+                                <span class="badge badge-success">Event Gratis (Rp0)</span>
+                            @endif
+                        </td>
                     </tr>
                     <tr>
                         <th>Hadiah</th>
@@ -107,6 +115,7 @@
                                 <th>Nama Tim</th>
                                 <th>Kapten</th>
                                 <th>Wave</th>
+                                <th>Pembayaran</th>
                                 <th>Anggota Aktif</th>
                                 <th>Status</th>
                             </tr>
@@ -123,12 +132,90 @@
                                             <span class="text-muted">Auto</span>
                                         @endif
                                     </td>
+                                    <td>
+                                        @if (!$tournament->isPaid())
+                                            <span class="badge badge-soft-success">Gratis</span>
+                                        @elseif ($reg->payment)
+                                            <span class="badge badge-{{ $reg->payment->status === 'paid' ? 'success' : ($reg->payment->status === 'pending' ? 'info' : 'warning') }} text-uppercase">
+                                                {{ $reg->payment->status }}
+                                            </span>
+                                            <small class="d-block text-muted">{{ $reg->payment->invoice_code }}</small>
+                                        @else
+                                            <span class="badge badge-secondary">Belum Ada Invoice</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $reg->team->acceptedMembers->count() }} / {{ $tournament->game->team_size }}</td>
                                     <td><span class="badge badge-soft-primary text-uppercase">{{ $reg->status }}</span></td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-3">Belum ada tim yang mendaftar.</td>
+                                    <td colspan="6" class="text-center text-muted py-3">Belum ada tim yang mendaftar.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Jadwal Pertandingan Langsung pada Turnamen Ini -->
+<div class="row mt-3">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="card-title mb-0">Jadwal Pertandingan Turnamen ({{ $tournament->matches->count() }})</h4>
+                    <a href="{{ route('admin.matches.results', ['tournament_id' => $tournament->id]) }}" class="btn btn-sm btn-outline-info">
+                        Ke Input Skor
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-centered table-striped mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Tahap &amp; Ronde</th>
+                                <th>Tim 1 vs Tim 2</th>
+                                <th>Status</th>
+                                <th>Waktu Terjadwal</th>
+                                <th width="320">Atur Jadwal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($tournament->matches->sortBy('round')->sortBy('match_number') as $match)
+                                <tr>
+                                    <td>
+                                        <span class="badge badge-{{ $match->stage === 'wave' ? 'info' : 'primary' }}">
+                                            {{ $match->stage === 'wave' ? 'Wave ' . $match->wave_number : 'Playoff' }}
+                                        </span>
+                                        @if ($match->best_of)
+                                            <span class="badge badge-dark">BO{{ $match->best_of }}</span>
+                                        @endif
+                                        <small class="d-block text-muted">Ronde {{ $match->round }} &bull; M#{{ $match->match_number }}</small>
+                                    </td>
+                                    <td class="font-weight-semibold">
+                                        {{ $match->team1->name ?? 'TBD' }} <span class="text-muted">vs</span> {{ $match->team2->name ?? ($match->status === 'bye' ? 'BYE' : 'TBD') }}
+                                    </td>
+                                    <td><span class="badge badge-soft-primary text-uppercase">{{ $match->status }}</span></td>
+                                    <td>{{ $match->scheduled_at ? $match->scheduled_at->format('d M Y H:i') : 'Belum dijadwalkan' }}</td>
+                                    <td>
+                                        @if ($match->status !== 'bye')
+                                            <form action="{{ route('admin.matches.schedule', $match) }}" method="POST" class="form-inline">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="datetime-local" name="scheduled_at" class="form-control form-control-sm mr-2"
+                                                       value="{{ $match->scheduled_at ? $match->scheduled_at->format('Y-m-d\TH:i') : '' }}" required>
+                                                <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
+                                            </form>
+                                        @else
+                                            <span class="text-muted small">Lolos Otomatis (Bye)</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-3">Belum ada pertandingan. Generate bracket terlebih dahulu.</td>
                                 </tr>
                             @endforelse
                         </tbody>

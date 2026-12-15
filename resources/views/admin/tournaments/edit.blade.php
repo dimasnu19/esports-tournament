@@ -102,6 +102,29 @@
                         </div>
                     </div>
 
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="event_type">Jenis Event (Gratis / Berbayar) <span class="text-danger">*</span></label>
+                                <select name="event_type" id="event_type" class="form-control @error('event_type') is-invalid @enderror" required>
+                                    <option value="free" {{ old('event_type', $tournament->event_type ?? 'free') === 'free' ? 'selected' : '' }}>Event Gratis (Rp 0)</option>
+                                    <option value="paid" {{ old('event_type', $tournament->event_type ?? 'free') === 'paid' ? 'selected' : '' }}>Event Berbayar (Payment Gateway Sandbox)</option>
+                                </select>
+                                @error('event_type') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="registration_fee">Biaya Pendaftaran (Rp)</label>
+                                <input type="number" name="registration_fee" id="registration_fee" class="form-control @error('registration_fee') is-invalid @enderror"
+                                       value="{{ old('registration_fee', $tournament->registration_fee ?? 0) }}" min="0" step="1000">
+                                <small class="text-muted">Minimal Rp 1.000 jika memilih Event Berbayar.</small>
+                                @error('registration_fee') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group">
                         <label for="prize_info">Informasi Hadiah (Opsional)</label>
                         <input type="text" name="prize_info" id="prize_info" class="form-control @error('prize_info') is-invalid @enderror"
@@ -122,4 +145,27 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    (function () {
+        var typeSelect = document.getElementById('event_type');
+        var feeInput = document.getElementById('registration_fee');
+        function syncFeeState() {
+            if (!typeSelect || !feeInput) return;
+            var isPaid = typeSelect.value === 'paid';
+            feeInput.disabled = !isPaid;
+            if (!isPaid) {
+                feeInput.value = 0;
+            } else if (parseInt(feeInput.value || '0', 10) < 1000) {
+                feeInput.value = 50000;
+            }
+        }
+        if (typeSelect) {
+            typeSelect.addEventListener('change', syncFeeState);
+            syncFeeState();
+        }
+    })();
+</script>
 @endsection
