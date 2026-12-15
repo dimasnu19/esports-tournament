@@ -268,9 +268,11 @@
             'completed' => 'Selesai',
         ];
         $statusLabel = $statusLabels[$tournament->status] ?? ucfirst($tournament->status);
-        $heroThumb = !empty($tournament->game?->logo)
+        $heroThumb = !empty($tournament->thumbnail)
+            ? $tournament->thumbnailUrl()
+            : (!empty($tournament->game?->logo)
             ? asset('storage/' . $tournament->game->logo)
-            : asset('assets/landing/img/inner/restaurant-hero.jpg');
+            : asset('assets/landing/img/inner/restaurant-hero.jpg'));
         $startCarbon = $tournament->start_date ? \Carbon\Carbon::parse($tournament->start_date) : null;
         $startDate = $startCarbon ? $startCarbon->translatedFormat('d F Y') : '-';
         $restDayDate = $startCarbon ? $startCarbon->copy()->addDay()->translatedFormat('d F Y') : 'H+1 Wave Selesai';
