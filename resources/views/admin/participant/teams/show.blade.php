@@ -71,7 +71,7 @@
                                         <td>
                                             @if ((int) $member->user_id !== (int) $team->captain_id)
                                                 <form action="{{ route('user.teams.remove-member', [$team, $member]) }}" method="POST"
-                                                      onsubmit="return confirm('Keluarkan/batalkan undangan pemain ini?')">
+                                                      data-confirm="Keluarkan/batalkan undangan pemain ini?">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">Keluarkan</button>
@@ -113,7 +113,7 @@
                     <h5 class="card-title text-danger">Bubarkan Tim</h5>
                     <p class="text-muted small">Membubarkan tim akan menghapus seluruh data keanggotaan tim ini.</p>
                     <form action="{{ route('user.teams.destroy', $team) }}" method="POST"
-                          onsubmit="return confirm('Yakin ingin membubarkan tim {{ $team->name }}?')">
+                          data-confirm="Yakin ingin membubarkan tim {{ $team->name }}?">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm">Bubarkan Tim</button>

@@ -73,7 +73,8 @@
                                         <form action="{{ route('admin.tournaments.status', $tournament) }}" method="POST" class="d-inline">
                                             @csrf
                                             @method('PATCH')
-                                            <select name="status" class="form-control form-control-sm" onchange="this.form.submit()">
+                                            <select name="status" class="form-control form-control-sm js-swal-status-select" data-current="{{ $tournament->status }}"
+                                                    data-confirm-prefix="Ubah status turnamen {{ $tournament->name }} menjadi">
                                                 @foreach (['draft' => 'Draft', 'open' => 'Open Registration', 'closed' => 'Closed Registration', 'ongoing' => 'Ongoing', 'completed' => 'Completed'] as $val => $label)
                                                     <option value="{{ $val }}" {{ $tournament->status === $val ? 'selected' : '' }}>{{ $label }}</option>
                                                 @endforeach
@@ -102,7 +103,7 @@
                                             <i class="feather-edit"></i>
                                         </a>
                                         <form action="{{ route('admin.tournaments.destroy', $tournament) }}" method="POST" class="d-inline"
-                                              onsubmit="return confirm('Yakin ingin menghapus turnamen ini? Seluruh pendaftaran dan bracket terkait ikut terhapus.')">
+                                              data-confirm="Yakin ingin menghapus turnamen ini? Seluruh pendaftaran dan bracket terkait ikut terhapus.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger" title="Hapus">

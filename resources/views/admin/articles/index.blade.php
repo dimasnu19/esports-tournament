@@ -63,7 +63,7 @@
                                             <i class="feather-edit"></i> Edit
                                         </a>
                                         <form action="{{ route('admin.articles.destroy', $article) }}" method="POST" class="d-inline"
-                                              onsubmit="return confirm('Yakin ingin menghapus artikel ini?')">
+                                              data-confirm="Yakin ingin menghapus artikel ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger">

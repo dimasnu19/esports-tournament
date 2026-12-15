@@ -26,6 +26,113 @@
 
                 <div class="d-flex align-items-center">
                     @auth
+                    @php
+                        $topbarNotifications = collect();
+                        if (auth()->user()->role === 'admin') {
+                            $pendingRegs = \App\Models\Registration::with(['team', 'tournament'])
+                                ->where('status', 'pending')
+                                ->latest()
+                                ->take(5)
+                                ->get();
+                            foreach ($pendingRegs as $reg) {
+                                $topbarNotifications->push([
+                                    'title' => 'Pendaftar Baru: ' . ($reg->team->name ?? 'Tim'),
+                                    'desc' => ($reg->tournament->name ?? 'Turnamen') . ($reg->wave_number ? ' (Wave ' . $reg->wave_number . ')' : ''),
+                                    'time' => $reg->created_at?->diffForHumans() ?? 'Baru saja',
+                                    'url' => route('admin.registrations.index', ['status' => 'pending']),
+                                    'icon' => 'mdi mdi-account-clock',
+                                    'bg' => 'bg-warning',
+                                ]);
+                            }
+
+                            $unscheduledCount = \App\Models\TournamentMatch::whereNull('scheduled_at')
+                                ->whereNotIn('status', ['bye', 'completed', 'walkover'])
+                                ->whereNotNull('team1_id')
+                                ->whereNotNull('team2_id')
+                                ->count();
+                            if ($unscheduledCount > 0) {
+                                $topbarNotifications->push([
+                                    'title' => "{$unscheduledCount} Match Belum Dijadwalkan",
+                                    'desc' => 'Segera atur tanggal dan jam pertandingan.',
+                                    'time' => 'Jadwal',
+                                    'url' => route('admin.matches.index'),
+                                    'icon' => 'mdi mdi-calendar-clock',
+                                    'bg' => 'bg-info',
+                                ]);
+                            }
+                        } else {
+                            $pendingInvites = \App\Models\TeamMember::with('team')
+                                ->where('user_id', auth()->id())
+                                ->where('status', 'pending')
+                                ->latest()
+                                ->take(5)
+                                ->get();
+                            foreach ($pendingInvites as $invite) {
+                                $topbarNotifications->push([
+                                    'title' => 'Undangan Tim: ' . ($invite->team->name ?? 'Tim'),
+                                    'desc' => 'Anda diundang bergabung ke dalam tim.',
+                                    'time' => $invite->created_at?->diffForHumans() ?? 'Baru saja',
+                                    'url' => \Illuminate\Support\Facades\Route::has('user.teams.index') ? route('user.teams.index') : '#',
+                                    'icon' => 'mdi mdi-account-plus',
+                                    'bg' => 'bg-primary',
+                                ]);
+                            }
+                        }
+                    @endphp
+
+                    <!-- Notifikasi Lonceng -->
+                    <div class="dropdown d-inline-block">
+                        <button type="button" class="btn header-item noti-icon waves-effect waves-light" id="page-header-notifications-dropdown"
+                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="mdi mdi-bell"></i>
+                            @if ($topbarNotifications->count() > 0)
+                                <span class="badge badge-danger badge-pill">{{ $topbarNotifications->count() }}</span>
+                            @endif
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right p-0"
+                            aria-labelledby="page-header-notifications-dropdown">
+                            <div class="p-3">
+                                <div class="row align-items-center">
+                                    <div class="col">
+                                        <h6 class="m-0">Notifikasi</h6>
+                                    </div>
+                                    <div class="col-auto">
+                                        <span class="badge badge-soft-primary">{{ $topbarNotifications->count() }} Baru</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div data-simplebar style="max-height: 230px;">
+                                @forelse ($topbarNotifications as $notif)
+                                    <a href="{{ $notif['url'] }}" class="text-reset notification-item">
+                                        <div class="media">
+                                            <div class="avatar-xs mr-3">
+                                                <span class="avatar-title {{ $notif['bg'] }} rounded-circle">
+                                                    <i class="{{ $notif['icon'] }}"></i>
+                                                </span>
+                                            </div>
+                                            <div class="media-body">
+                                                <h6 class="mt-0 mb-1">{{ $notif['title'] }}</h6>
+                                                <p class="font-size-12 mb-1">{{ $notif['desc'] }}</p>
+                                                <p class="font-size-12 mb-0 text-muted"><i class="mdi mdi-clock-outline"></i> {{ $notif['time'] }}</p>
+                                            </div>
+                                        </div>
+                                    </a>
+                                @empty
+                                    <div class="p-3 text-center text-muted font-size-13">
+                                        Belum ada notifikasi baru.
+                                    </div>
+                                @endforelse
+                            </div>
+                            @if (auth()->user()->role === 'admin')
+                                <div class="p-2 border-top">
+                                    <a class="btn btn-sm btn-light btn-block text-center" href="{{ route('admin.registrations.index') }}">
+                                        <i class="mdi mdi-arrow-right-circle mr-1"></i> Lihat Pendaftaran
+                                    </a>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
                     <div class="dropdown d-inline-block ml-2">
                         <button type="button" class="btn header-item waves-effect waves-light" id="page-header-user-dropdown"
                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -65,38 +172,6 @@
             <div class="page-content">
                 <div class="container-fluid">
 
-                    @if (session('success'))
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <i class="mdi mdi-check-circle-outline mr-1"></i> {{ session('success') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                    @endif
-
-                    @if (session('error'))
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <i class="mdi mdi-alert-circle-outline mr-1"></i> {{ session('error') }}
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                    @endif
-
-                    @if ($errors->any())
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <strong>Terjadi kesalahan validasi:</strong>
-                            <ul class="mb-0 mt-1 pl-3">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                    @endif
-
                     @yield('content')
 
                 </div>
@@ -114,6 +189,7 @@
 
     <!-- jQuery  -->
     @include('admin.layouts.scripts')
+    @include('partials.flash-alert')
 
 </body>
 

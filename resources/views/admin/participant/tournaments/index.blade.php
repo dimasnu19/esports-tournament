@@ -65,7 +65,8 @@
                                 Sudah Terdaftar ({{ $regStatus }})
                             </span>
                         @elseif ($tour->status === 'open' && $captainedTeam)
-                            <form action="{{ route('user.registrations.store', $tour) }}" method="POST">
+                            <form action="{{ route('user.registrations.store', $tour) }}" method="POST"
+                                  data-confirm="Daftarkan tim {{ $captainedTeam->name }} ke {{ $tour->name }}?">
                                 @csrf
                                 <div class="form-group mb-2">
                                     <select name="wave_number" class="form-control form-control-sm">
@@ -80,8 +81,7 @@
                                         @endfor
                                     </select>
                                 </div>
-                                <button type="submit" class="btn btn-primary btn-block btn-sm"
-                                        onclick="return confirm('Daftarkan tim {{ $captainedTeam->name }} ke {{ $tour->name }}?')">
+                                <button type="submit" class="btn btn-primary btn-block btn-sm">
                                     Daftarkan Tim (Gratis Rp0)
                                 </button>
                             </form>

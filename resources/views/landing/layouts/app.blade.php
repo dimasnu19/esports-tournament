@@ -207,6 +207,7 @@
 
     <!-- Scripts -->
     @include('landing.layouts.script')
+    @include('partials.flash-alert')
     @yield('scripts')
 
 </body>

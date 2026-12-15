@@ -323,14 +323,14 @@
                     <div class="mt-2 mt-md-0">
                         @if ($waveGroups->isEmpty() && $regularRounds->isEmpty() && !$finalMatch)
                             <form action="{{ route('admin.brackets.generate-waves', $tournament) }}" method="POST" class="d-inline mr-1"
-                                  onsubmit="return confirm('Generate bracket kualifikasi 10 Wave (BO1) untuk {{ $tournament->name }}?')">
+                                  data-confirm="Generate bracket kualifikasi 10 Wave (BO1) untuk {{ $tournament->name }}?">
                                 @csrf
                                 <button type="submit" class="btn btn-info waves-effect waves-light">
                                     <i class="mdi mdi-layers-outline mr-1"></i> Generate 10 Wave (BO1)
                                 </button>
                             </form>
                             <form action="{{ route('admin.brackets.generate', $tournament) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Generate bracket Single Elimination langsung untuk {{ $tournament->name }}?')">
+                                  data-confirm="Generate bracket Single Elimination langsung untuk {{ $tournament->name }}?">
                                 @csrf
                                 <button type="submit" class="btn btn-primary waves-effect waves-light">
                                     <i class="mdi mdi-tournament mr-1"></i> Generate Bracket
@@ -339,7 +339,7 @@
                         @else
                             @if ($waveGroups->isNotEmpty() && $regularRounds->isEmpty() && !$finalMatch)
                                 <form action="{{ route('admin.brackets.generate-playoff', $tournament) }}" method="POST" class="d-inline mr-1"
-                                      onsubmit="return confirm('Generate bracket Playoff (BO3 / SF BO5 / Final BO7) dari pemenang Wave?')">
+                                      data-confirm="Generate bracket Playoff (BO3 / SF BO5 / Final BO7) dari pemenang Wave?">
                                     @csrf
                                     <button type="submit" class="btn btn-primary waves-effect waves-light">
                                         <i class="mdi mdi-trophy-outline mr-1"></i> Generate Playoff ({{ $waveWinnersCount }} Juara Wave)

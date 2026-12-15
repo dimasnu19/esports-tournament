@@ -139,10 +139,9 @@ class AdminWorkflowTest extends TestCase
 
         $pendingReg = Registration::where('status', 'pending')->firstOrFail();
 
-        // Pending team should NOT appear on Tim & Blacklist before being approved
-        $this->get(route('admin.teams.index'))
-            ->assertOk()
-            ->assertDontSee($pendingReg->team->name);
+        // Pending team should NOT appear on Tim & Blacklist table before being approved
+        $teamsResponseBefore = $this->get(route('admin.teams.index'))->assertOk();
+        $this->assertFalse($teamsResponseBefore->viewData('teams')->contains('id', $pendingReg->team_id));
 
         // Reject requires admin_note
         $this->patch(route('admin.registrations.reject', $pendingReg), [
@@ -151,14 +150,13 @@ class AdminWorkflowTest extends TestCase
 
         $this->assertSame('rejected', $pendingReg->fresh()->status);
 
-        // Approve rejected registration -> now appears on Tim & Blacklist
+        // Approve rejected registration -> now appears on Tim & Blacklist table
         $this->patch(route('admin.registrations.approve', $pendingReg))
             ->assertRedirect();
         $this->assertSame('approved', $pendingReg->fresh()->status);
 
-        $this->get(route('admin.teams.index'))
-            ->assertOk()
-            ->assertSee($pendingReg->team->name);
+        $teamsResponseAfter = $this->get(route('admin.teams.index'))->assertOk();
+        $this->assertTrue($teamsResponseAfter->viewData('teams')->contains('id', $pendingReg->team_id));
 
         // Combined Tolak / DQ endpoint
         $this->patch(route('admin.registrations.reject-or-dq', $pendingReg), [

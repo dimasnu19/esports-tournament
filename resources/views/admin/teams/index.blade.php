@@ -73,7 +73,7 @@
                                     <td>
                                         @if ($team->is_blacklisted)
                                             <form action="{{ route('admin.teams.blacklist', $team) }}" method="POST"
-                                                  onsubmit="return confirm('Cabut status blacklist tim ini?')">
+                                                  data-confirm="Cabut status blacklist tim ini?">
                                                 @csrf
                                                 @method('PATCH')
                                                 <button type="submit" class="btn btn-sm btn-success">Unblacklist</button>

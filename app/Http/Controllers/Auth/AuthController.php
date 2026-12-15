@@ -66,12 +66,12 @@ class AuthController extends Controller
         if (($user->role ?? 'user') === 'admin') {
             return redirect()->intended(
                 Route::has('admin.dashboard') ? route('admin.dashboard') : route('dashboard')
-            );
+            )->with('success', 'Login berhasil! Selamat datang, ' . $user->name . '.');
         }
 
         return redirect()->intended(
             Route::has('user.dashboard') ? route('user.dashboard') : route('history')
-        );
+        )->with('success', 'Login berhasil! Selamat datang, ' . $user->name . '.');
     }
 
     /**
