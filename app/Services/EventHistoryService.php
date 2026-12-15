@@ -86,11 +86,15 @@ class EventHistoryService
         $podiumMatchesByTournament = collect();
         if ($hasMatches) {
             $tournamentIds = $rows->pluck('tournament_id')->unique()->values()->all();
-            $podiumMatchesByTournament = DB::table('matches')
+            $matchQuery = DB::table('matches')
                 ->whereIn('tournament_id', $tournamentIds)
-                ->whereIn('match_type', ['final', 'third_place'])
-                ->get()
-                ->groupBy('tournament_id');
+                ->whereIn('match_type', ['final', 'third_place']);
+
+            if (Schema::hasColumn('matches', 'stage')) {
+                $matchQuery->where('stage', '!=', 'wave');
+            }
+
+            $podiumMatchesByTournament = $matchQuery->get()->groupBy('tournament_id');
         }
 
         $histories = $rows->map(function ($row) use ($teamRoles, $podiumMatchesByTournament) {

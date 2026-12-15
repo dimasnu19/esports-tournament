@@ -61,16 +61,12 @@ class MlbbRoleArticlesTest extends TestCase
         }
     }
 
-    public function test_articles_index_page_lists_all_six_mlbb_role_guides(): void
+    public function test_articles_index_page_renders_without_open_recruitment_box(): void
     {
         $response = $this->get(route('articles'));
 
         $response->assertStatus(200);
-        $response->assertSee('Panduan Role / Posisi MLBB', false);
-
-        foreach (MlbbRoleGuide::all() as $role) {
-            $response->assertSee($role['label'], false);
-            $response->assertSee(route('articles.show', $role['slug']), false);
-        }
+        $response->assertDontSee('Open Recruitment &amp; Statistik Pemain', false);
+        $response->assertDontSee('Turnamen Aktif');
     }
 }

@@ -16,13 +16,17 @@ class HistoryController extends Controller
     ) {}
 
     /**
-     * Menampilkan riwayat event & koleksi title juara milik akun yang sedang login.
+     * Riwayat event & koleksi title juara berada di Dashboard Profil peserta.
      */
     public function index(Request $request)
     {
         $user = Auth::user();
-        $filter = $request->query('filter');
 
+        if ($user && $user->role !== 'admin') {
+            return redirect()->to(route('user.profile.edit', $request->only('filter')) . '#riwayat');
+        }
+
+        $filter = $request->query('filter');
         $result = $this->historyService->getUserEventHistory((int) $user->id, $filter);
 
         return view('landing.history', [

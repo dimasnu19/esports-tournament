@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Landing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Landing\Concerns\InteractsWithEsportsSchema;
+use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
 {
@@ -17,6 +18,8 @@ class HomeController extends Controller
         $tournaments = collect();
         $upcomingMatches = collect();
         $latestArticles = collect();
+        $roleArticles = collect();
+        $sponsorArticles = collect();
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $tournaments = \App\Models\Tournament::with(['game'])
@@ -24,7 +27,7 @@ class HomeController extends Controller
                     $query->where('status', 'approved');
                 }])
                 ->whereIn('status', ['open', 'ongoing', 'closed'])
-                ->orderByRaw("FIELD(status, 'open', 'ongoing', 'closed')")
+                ->orderByRaw("CASE status WHEN 'open' THEN 1 WHEN 'ongoing' THEN 2 WHEN 'closed' THEN 3 ELSE 4 END")
                 ->orderBy('start_date')
                 ->take(4)
                 ->get();
@@ -46,18 +49,35 @@ class HomeController extends Controller
         }
 
         if ($this->hasModelTable(\App\Models\Article::class, 'articles')) {
+            $hasCategory = Schema::hasColumn('articles', 'category');
+
             $latestArticles = \App\Models\Article::with('author')
                 ->where('is_published', true)
+                ->when($hasCategory, fn ($q) => $q->where('category', 'news'))
                 ->orderByDesc('published_at')
                 ->latest()
                 ->take(3)
                 ->get();
+
+            if ($hasCategory) {
+                $roleArticles = \App\Models\Article::where('is_published', true)
+                    ->where('category', 'role')
+                    ->orderBy('id')
+                    ->get();
+
+                $sponsorArticles = \App\Models\Article::where('is_published', true)
+                    ->where('category', 'sponsor')
+                    ->orderBy('id')
+                    ->get();
+            }
         }
 
         return view('landing.home', compact(
             'tournaments',
             'upcomingMatches',
-            'latestArticles'
+            'latestArticles',
+            'roleArticles',
+            'sponsorArticles'
         ));
     }
 }

@@ -27,18 +27,6 @@
     <!-- Schedule Table Section Start -->
     <section class="teams-section fix section-padding position-relative">
         <div class="container">
-            <!-- Informasi Jeda 1 Hari & Skema Pertandingan -->
-            <div class="details-common-box white-bg rounded-4 mb-4 wow fadeInUp" data-wow-delay=".15s">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                    <div class="fs-14 text-clr">
-                        <strong class="text-black">Aturan Jadwal &amp; Skema MLBB:</strong>
-                        Babak 10 Wave (10 Tim/Wave) menggunakan <strong>BO1</strong> &bull;
-                        Setelah seluruh Wave selesai berlaku <strong>Jeda 1 Hari</strong> sebelum Babak Playoff dimulai
-                        (<strong>Playoff BO3</strong> &bull; <strong>Semifinal BO5</strong> &bull; <strong>Grand Final BO7</strong>).
-                    </div>
-                </div>
-            </div>
-
             <!-- Filter Jadwal -->
             <div class="details-common-box white-bg rounded-4 mb-5 wow fadeInUp" data-wow-delay=".2s">
                 <form action="{{ route('schedule') }}" method="GET" class="row g-3 align-items-center">

@@ -78,6 +78,15 @@ class ArticleController extends Controller
 
             $article = ($slug === 'detail' || $roleGuide !== null) ? $query->first() : $query->firstOrFail();
 
+            if (!$roleGuide && $article && !empty($article->meta_key) && ($article->category ?? null) === 'role') {
+                $roleGuide = collect($allRoleGuides)->firstWhere('key', $article->meta_key);
+                if ($roleGuide) {
+                    $roleGuide['title'] = $article->title;
+                    $roleGuide['subtitle'] = $article->cta_text ?: $roleGuide['subtitle'];
+                    $roleGuide['short_badge'] = $article->badge_label ?: $roleGuide['short_badge'];
+                }
+            }
+
             if ($article) {
                 $relatedArticles = \App\Models\Article::with('author')
                     ->where('is_published', true)

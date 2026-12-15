@@ -327,8 +327,12 @@ class EventHistoryTest extends TestCase
         $this->assertSame(1, $data['stats']['third_place_count']);
         $this->assertSame(3, $data['stats']['total_titles']);
 
-        // Verifikasi route /riwayat ketika login
-        $response = $this->actingAs($user)->get('/riwayat');
+        // Verifikasi route /riwayat mengarahkan ke Dashboard Profil Peserta & seluruh riwayat tampil di Profil
+        $this->actingAs($user)
+            ->get('/riwayat')
+            ->assertRedirect(route('user.profile.edit') . '#riwayat');
+
+        $response = $this->actingAs($user)->get(route('user.profile.edit'));
         $response->assertStatus(200);
         $response->assertSee('Juara 1 — Arena Cup Season 1');
         $response->assertSee('Juara 2 — Campus Showdown S2');
@@ -336,8 +340,8 @@ class EventHistoryTest extends TestCase
         $response->assertSee('Pernah Mengikuti');
         $response->assertSee('Upcoming Cup S5');
 
-        // Verifikasi filter podium
-        $podiumResponse = $this->actingAs($user)->get('/riwayat?filter=podium');
+        // Verifikasi filter podium pada Dashboard Profil
+        $podiumResponse = $this->actingAs($user)->get(route('user.profile.edit', ['filter' => 'podium']));
         $podiumResponse->assertStatus(200);
         $podiumResponse->assertSee('Arena Cup Season 1');
         $podiumResponse->assertDontSee('Upcoming Cup S5');

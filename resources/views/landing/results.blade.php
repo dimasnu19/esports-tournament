@@ -27,17 +27,6 @@
     <!-- Results Table Section Start -->
     <section class="teams-section fix section-padding position-relative">
         <div class="container">
-            <!-- Info Skema Skor Kemenangan -->
-            <div class="details-common-box white-bg rounded-4 mb-4 wow fadeInUp" data-wow-delay=".15s">
-                <div class="fs-14 text-clr">
-                    <strong class="text-black">Target Skor Kemenangan:</strong>
-                    Babak Wave <strong>BO1</strong> (1 Kemenangan) &bull;
-                    Babak Playoff <strong>BO3</strong> (2 Kemenangan) &bull;
-                    Semifinal <strong>BO5</strong> (3 Kemenangan) &bull;
-                    Grand Final <strong>BO7</strong> (4 Kemenangan).
-                </div>
-            </div>
-
             <!-- Filter Hasil -->
             <div class="details-common-box white-bg rounded-4 mb-5 wow fadeInUp" data-wow-delay=".2s">
                 <form action="{{ route('results') }}" method="GET" class="row g-3 align-items-center">
@@ -88,8 +77,8 @@
                         <h4 class="text-black fw-semibold mb-1">Rekap Hasil Pertandingan</h4>
                         <span class="fs-14 text-clr">Mobile Legends: Bang Bang (5v5) &bull; Skor akhir serta kemenangan Walkover (WO)</span>
                     </div>
-                    <a href="{{ route('leaderboard') }}" class="theme-btn py-2 px-3 fs-14 rounded-pill">
-                        Lihat Podium Juara <i class="fa-solid fa-trophy ms-1"></i>
+                    <a href="{{ route('tournaments') }}" class="theme-btn py-2 px-3 fs-14 rounded-pill">
+                        Lihat Turnamen <i class="fa-solid fa-trophy ms-1"></i>
                     </a>
                 </div>
 

@@ -53,8 +53,9 @@ class LeaderboardController extends Controller
                         ->get();
                 }
 
-                $finalMatch = $matches->firstWhere('match_type', 'final');
-                $thirdMatch = $matches->firstWhere('match_type', 'third_place');
+                $playoffMatches = $matches->reject(fn ($m) => ($m->stage ?? null) === 'wave');
+                $finalMatch = $playoffMatches->firstWhere('match_type', 'final');
+                $thirdMatch = $playoffMatches->firstWhere('match_type', 'third_place');
 
                 $champion = $finalMatch?->winner;
                 $runnerUp = null;
