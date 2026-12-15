@@ -59,7 +59,8 @@
     <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasMenu_btn" aria-labelledby="offcanvasExampleLabel">
         <div class="offcanvas-header border-bottom">
             <div class="offcanvas-title" id="offcanvasExampleLabel">
-                <img src="{{ asset('assets/landing/img/logo/log-black.png') }}" alt="Logo Arena E-Sports">
+                <img src="{{ asset('assets/landing/img/logo/log-black.png') }}" alt="Logo Arena E-Sports"
+                    class="offcanvas-logo-img">
             </div>
             <button type="button" class="w-32px h-32px rounded d-center theme-bg text-white" data-bs-dismiss="offcanvas"
                 aria-label="Close">

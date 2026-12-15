@@ -5,7 +5,7 @@
 @section('content')
     <!-- Hero / Breadcrumb Section Start -->
     <section class="breadcrumb-section position-relative fix bg-cover"
-        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.jpg') }});">
+        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.png') }});">
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
@@ -34,7 +34,7 @@
 
     <!-- Leaderboard Podium Section Start -->
     <section class="teams-section fix section-padding position-relative">
-        <div class="container">
+        <div class="container position-relative z-1">
             <!-- Filter Event MLBB Selesai -->
             <div class="details-common-box white-bg rounded-4 mb-5 wow fadeInUp" data-wow-delay=".2s">
                 <form action="{{ route('leaderboard') }}" method="GET" class="row g-3 align-items-center">
@@ -349,8 +349,8 @@
             </div>
         </div>
 
-        <img src="{{ asset('assets/landing/img/inner-global-pasta.png') }}" alt="shape"
-            class="position-absolute top-40 end-0 float-bob-y z-n1 d-sm-block d-none">
+        <img src="{{ asset('assets/landing/img/restaurant-ex.png') }}" alt="shape"
+            class="position-absolute top-40 end-0 float-bob-y floating-mlbb-shape z-0 d-sm-block d-none">
         <img src="{{ asset('assets/landing/img/inner-global-left.png') }}" alt="shape"
             class="position-absolute bottom-0 start-0 float-bob-y pt-5 z-n1 d-sm-block d-none">
     </section>

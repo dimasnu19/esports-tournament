@@ -5,7 +5,7 @@
 @section('content')
     <!-- Hero / Breadcrumb Section Start -->
     <section class="breadcrumb-section position-relative fix bg-cover"
-        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.jpg') }});">
+        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.png') }});">
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
@@ -26,7 +26,7 @@
 
     <!-- Login Section Start -->
     <section class="contact-section fix section-padding position-relative">
-        <div class="container">
+        <div class="container position-relative z-1">
             <div class="row justify-content-center">
                 <div class="col-lg-6 col-md-8">
                     <div class="details-common-box white-bg rounded-4 wow fadeInUp" data-wow-delay="0.3s">
@@ -98,8 +98,8 @@
                 </div>
             </div>
         </div>
-        <img src="{{ asset('assets/landing/img/inner-global-pasta.png') }}" alt="shape"
-            class="position-absolute top-40 end-0 float-bob-y z-n1 d-sm-block d-none">
+        <img src="{{ asset('assets/landing/img/restaurant-ex.png') }}" alt="shape"
+            class="position-absolute top-40 end-0 float-bob-y floating-mlbb-shape z-0 d-sm-block d-none">
         <img src="{{ asset('assets/landing/img/inner-global-left.png') }}" alt="shape"
             class="position-absolute bottom-0 start-0 float-bob-y pt-5 z-n1 d-sm-block d-none">
     </section>

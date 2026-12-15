@@ -5,7 +5,7 @@
 @section('content')
     <!-- Hero Section Start -->
     <section class="hero-section fix hero-style1 bg-cover"
-        style="background-image: url({{ asset('assets/landing/img/home-1/element/hero-bg1.jpg') }});">
+        style="background-image: url({{ asset('assets/landing/img/home-1/element/hero-bg2.png') }});">
         <div class="container">
             <div class="hero-content1 z-1 pt-100 text-center">
                 <p class="fs-20 mb-lg-3 mb-2 text-white heading-font-bhalo wow fadeInUp" data-wow-delay="0.5s">
@@ -48,11 +48,11 @@
                         <div class="menu-component icon-effect d-flex flex-column gap-2 wow fadeInDown"
                             data-wow-delay="{{ $role['delay'] }}">
                             <a href="{{ route('articles.show', $role['slug']) }}"
-                                class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-white"
+                                class="card-split w-90px h-90px mx-auto rounded-circle d-center bg-dark overflow-hidden border border-2 border-warning"
                                 title="Pelajari role {{ $role['label'] }} MLBB">
                                 @include('landing.partials.mlbb-role-icon', [
                                     'role' => $role['key'],
-                                    'size' => 56,
+                                    'size' => 90,
                                     'class' => 'icon',
                                 ])
                             </a>
@@ -83,6 +83,7 @@
                         'badge' => 'DANA x Warkopoli',
                         'title' => 'TURNAMEN DANA X WARKOPOLI',
                         'cta' => 'Daftar & Bayar Praktis Pakai DANA',
+                        'image' => 'assets/landing/img/sponsor/baner1.png',
                         'url' => 'https://www.dana.id',
                         'delay' => '0.5s',
                     ],
@@ -92,6 +93,7 @@
                         'badge' => 'Official Top-Up Partner',
                         'title' => 'TOP UP DIAMOND MLBB KILAT',
                         'cta' => 'Diskon & Cashback Spesial Peserta',
+                        'image' => 'assets/landing/img/sponsor/baner2.png',
                         'url' => 'https://www.codashop.com/id-id/mobile-legends',
                         'delay' => '0.7s',
                     ],
@@ -101,6 +103,7 @@
                         'badge' => 'Official Gaming Partner',
                         'title' => 'MABAR ANTI LAG & GEAR PRO',
                         'cta' => 'Cek Promo Paket Gaming & Aksesoris',
+                        'image' => 'assets/landing/img/sponsor/baner3.png',
                         'url' => 'https://duniagames.co.id',
                         'delay' => '0.9s',
                     ],
@@ -110,34 +113,12 @@
                 @foreach ($sponsorBanners as $banner)
                     <div class="{{ $banner['col_class'] }}">
                         <a href="{{ $banner['url'] }}" target="_blank" rel="noopener noreferrer"
-                            class="sponsor-banner-card sponsor-banner-card--{{ $banner['type'] }} h-100 wow fadeInUp"
+                            class="sponsor-banner-card wow fadeInUp"
                             data-wow-delay="{{ $banner['delay'] }}"
-                            aria-label="{{ $banner['title'] }} - Buka situs eksternal di tab baru">
-                            <div class="sponsor-banner-top">
-                                <span class="theme2-bg fs-13 d-inline-block rounded-pill py-1 px-3 text-black fw-semibold">
-                                    {{ $banner['badge'] }}
-                                </span>
-                                <span class="sponsor-ext-indicator" title="Buka situs eksternal di tab baru">
-                                    <span>Kunjungi</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square fs-11" aria-hidden="true"></i>
-                                </span>
-                            </div>
-                            <div class="sponsor-banner-body">
-                                <div class="sponsor-banner-copy">
-                                    <h3 class="sponsor-banner-title text-uppercase heading-font-bhalo fw-bold">
-                                        {{ $banner['title'] }}
-                                    </h3>
-                                    <span class="sponsor-banner-cta">
-                                        {{ $banner['cta'] }}
-                                        <i class="fa-solid fa-arrow-right fs-13" aria-hidden="true"></i>
-                                    </span>
-                                </div>
-                                <div class="sponsor-banner-visual">
-                                    @include('landing.partials.sponsor-banner-illustration', [
-                                        'type' => $banner['type'],
-                                    ])
-                                </div>
-                            </div>
+                            title="{{ $banner['title'] }} (buka di tab baru)"
+                            aria-label="{{ $banner['badge'] }} - {{ $banner['title'] }} ({{ $banner['cta'] }})">
+                            <img src="{{ asset($banner['image']) }}" alt="{{ $banner['title'] }}"
+                                class="sponsor-banner-img">
                         </a>
                     </div>
                 @endforeach

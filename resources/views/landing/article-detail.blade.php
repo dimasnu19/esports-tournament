@@ -17,7 +17,7 @@
 
     <!-- Hero / Breadcrumb Section Start -->
     <section class="breadcrumb-section position-relative fix bg-cover"
-        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.jpg') }});">
+        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.png') }});">
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
@@ -54,7 +54,7 @@
 
     <!-- Blog Detail Section Start -->
     <section class="blogs-section position-relative fix section-padding">
-        <div class="container">
+        <div class="container position-relative z-1">
             <div class="row g-4">
                 <!-- Kolom Konten Detail Artikel -->
                 <div class="col-lg-8">
@@ -65,10 +65,10 @@
                                 <div class="mb-4 rounded-4 p-4 p-lg-5 text-white position-relative overflow-hidden"
                                     style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 65%, #334155 100%);">
                                     <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-4 position-relative z-1">
-                                        <div class="w-90px h-90px rounded-circle bg-white d-center flex-shrink-0 shadow">
+                                        <div class="w-90px h-90px rounded-circle bg-dark d-center flex-shrink-0 shadow overflow-hidden border border-2 border-warning">
                                             @include('landing.partials.mlbb-role-icon', [
                                                 'role' => $roleGuide['key'],
-                                                'size' => 58,
+                                                'size' => 90,
                                                 'class' => '',
                                             ])
                                         </div>
@@ -198,10 +198,10 @@
                                                         <div class="col-sm-6 col-md-4">
                                                             <a href="{{ route('articles.show', $otherRole['slug']) }}"
                                                                 class="d-flex align-items-center gap-3 p-3 rounded-4 border h-100 {{ $isCurrentRole ? 'border-warning bg-light' : 'bg-white' }}">
-                                                                <div class="flex-shrink-0">
+                                                                <div class="flex-shrink-0 rounded-circle overflow-hidden border border-warning" style="width: 44px; height: 44px;">
                                                                     @include('landing.partials.mlbb-role-icon', [
                                                                         'role' => $otherRole['key'],
-                                                                        'size' => 40,
+                                                                        'size' => 44,
                                                                         'class' => '',
                                                                     ])
                                                                 </div>
@@ -405,7 +405,7 @@
                 </div>
             </div>
         </div>
-        <img src="{{ asset('assets/landing/img/inner-global-pasta.png') }}" alt="shape"
-            class="position-absolute top-0 pt-100 mt-5 end-0 float-bob-y z-n1 d-sm-block d-none">
+        <img src="{{ asset('assets/landing/img/restaurant-ex.png') }}" alt="shape"
+            class="position-absolute top-0 pt-100 mt-5 end-0 float-bob-y floating-mlbb-shape z-0 d-sm-block d-none">
     </section>
 @endsection

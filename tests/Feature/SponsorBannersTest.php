@@ -14,34 +14,31 @@ class SponsorBannersTest extends TestCase
 
         $expectedBanners = [
             [
-                'badge' => 'DANA x Warkopoli',
                 'title' => 'TURNAMEN DANA X WARKOPOLI',
-                'cta' => 'Daftar & Bayar Praktis Pakai DANA',
+                'image' => 'assets/landing/img/sponsor/baner1.png',
                 'url' => 'https://www.dana.id',
             ],
             [
-                'badge' => 'Official Top-Up Partner',
                 'title' => 'TOP UP DIAMOND MLBB KILAT',
-                'cta' => 'Diskon & Cashback Spesial Peserta',
+                'image' => 'assets/landing/img/sponsor/baner2.png',
                 'url' => 'https://www.codashop.com/id-id/mobile-legends',
             ],
             [
-                'badge' => 'Official Gaming Partner',
                 'title' => 'MABAR ANTI LAG & GEAR PRO',
-                'cta' => 'Cek Promo Paket Gaming & Aksesoris',
+                'image' => 'assets/landing/img/sponsor/baner3.png',
                 'url' => 'https://duniagames.co.id',
             ],
         ];
 
         foreach ($expectedBanners as $banner) {
-            $response->assertSee($banner['badge']);
-            $response->assertSee($banner['title']);
-            $response->assertSee($banner['cta']);
+            $this->assertFileExists(public_path($banner['image']));
+            $response->assertSee($banner['image'], false);
+            $response->assertSee('alt="' . e($banner['title']) . '"', false);
             $response->assertSee('href="' . $banner['url'] . '" target="_blank" rel="noopener noreferrer"', false);
         }
 
         $response->assertSee('sponsor-banner-card', false);
-        $response->assertSee('fa-arrow-up-right-from-square', false);
+        $response->assertDontSee('sponsor-banner-content', false);
         $response->assertDontSee('offer-bg1.jpg');
         $response->assertDontSee('offer-bg2.jpg');
         $response->assertDontSee('offer-bg3.png');

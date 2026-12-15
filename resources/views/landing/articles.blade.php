@@ -5,7 +5,7 @@
 @section('content')
     <!-- Hero / Breadcrumb Section Start -->
     <section class="breadcrumb-section position-relative fix bg-cover"
-        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.jpg') }});">
+        style="background-image: url({{ asset('assets/landing/img/hero/breadcrumb-banner.png') }});">
         <div class="container">
             <div class="breadcrumb-content">
                 <h2 class="white-clr fw-semibold text-center heading-font mb-2">
@@ -34,7 +34,7 @@
 
     <!-- Blog / Articles Section Start -->
     <section class="blogs-section position-relative fix section-padding">
-        <div class="container">
+        <div class="container position-relative z-1">
             <div class="row g-4">
                 <!-- Kolom Daftar Artikel Utama -->
                 <div class="col-lg-8">
@@ -58,10 +58,10 @@
                                     <div class="col-sm-6">
                                         <a href="{{ route('articles.show', $rg['slug']) }}"
                                             class="d-flex align-items-start gap-3 p-3 rounded-4 border bg-white h-100 card-effect">
-                                            <div class="w-60px h-60px rounded-circle bg-light d-center flex-shrink-0 border">
+                                            <div class="w-60px h-60px rounded-circle bg-dark d-center flex-shrink-0 border border-warning overflow-hidden">
                                                 @include('landing.partials.mlbb-role-icon', [
                                                     'role' => $rg['key'],
-                                                    'size' => 42,
+                                                    'size' => 60,
                                                     'class' => 'icon',
                                                 ])
                                             </div>
@@ -354,7 +354,7 @@
                 </div>
             </div>
         </div>
-        <img src="{{ asset('assets/landing/img/inner-global-pasta.png') }}" alt="shape"
-            class="position-absolute top-0 pt-100 mt-5 end-0 float-bob-y z-n1 d-sm-block d-none">
+        <img src="{{ asset('assets/landing/img/restaurant-ex.png') }}" alt="shape"
+            class="position-absolute top-0 pt-100 mt-5 end-0 float-bob-y floating-mlbb-shape z-0 d-sm-block d-none">
     </section>
 @endsection
