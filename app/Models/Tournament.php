@@ -55,6 +55,13 @@ class Tournament extends Model
         return 'Rp ' . number_format((int) $this->registration_fee, 0, ',', '.');
     }
 
+    public function thumbnailUrl(): ?string
+    {
+        return $this->thumbnail
+            ? route('public.media', ['path' => $this->thumbnail])
+            : null;
+    }
+
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);

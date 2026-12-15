@@ -191,7 +191,7 @@
                             ];
                             $statusLabel = $statusLabels[$tour->status] ?? ucfirst($tour->status);
                             $tourThumb = !empty($tour->thumbnail)
-                                ? asset('storage/' . $tour->thumbnail)
+                                ? $tour->thumbnailUrl()
                                 : (!empty($tour->game?->logo)
                                     ? asset('storage/' . $tour->game->logo)
                                     : asset('assets/landing/img/home-1/restaurant-thumb' . (($index % 4) + 1) . '.jpg'));

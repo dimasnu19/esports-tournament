@@ -27,8 +27,27 @@ use App\Http\Controllers\User\RegistrationController as UserRegistrationControll
 use App\Http\Controllers\User\TeamController as UserTeamController;
 use App\Http\Controllers\User\TournamentController as UserTournamentController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman Publik (Landing Page)
+Route::get('/media/{path}', function (string $path) {
+    $path = ltrim(str_replace('\\', '/', $path), '/');
+
+    if ($path === '' || str_contains($path, '..')) {
+        abort(404);
+    }
+
+    $disk = Storage::disk('public');
+    if (!$disk->exists($path)) {
+        abort(404);
+    }
+
+    return response($disk->get($path), 200, [
+        'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
+        'Cache-Control' => 'public, max-age=3600',
+    ]);
+})->where('path', '.+')->name('public.media');
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/articles', [ArticleController::class, 'index'])->name('articles');
 Route::get('/articles/{slug}', [ArticleController::class, 'show'])->name('articles.show');

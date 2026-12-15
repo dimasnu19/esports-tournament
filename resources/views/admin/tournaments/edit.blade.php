@@ -142,7 +142,7 @@
                         <label for="thumbnail">Gambar / Banner Turnamen (Opsional)</label>
                         @if ($tournament->thumbnail)
                             <div class="mb-2 d-flex align-items-center gap-3">
-                                <img src="{{ asset('storage/' . $tournament->thumbnail) }}" alt="{{ $tournament->name }}" class="rounded border" style="max-height: 120px;">
+                                <img src="{{ $tournament->thumbnailUrl() }}" alt="{{ $tournament->name }}" class="rounded border" style="max-height: 120px;">
                                 <div class="custom-control custom-checkbox ml-3">
                                     <input type="checkbox" class="custom-control-input" id="remove_thumbnail" name="remove_thumbnail" value="1">
                                     <label class="custom-control-label text-danger" for="remove_thumbnail">Hapus gambar saat ini</label>

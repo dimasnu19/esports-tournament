@@ -11,6 +11,8 @@ use App\Models\TournamentMatch;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminWorkflowTest extends TestCase
@@ -130,6 +132,45 @@ class AdminWorkflowTest extends TestCase
             'name' => 'MLBB Open Cup',
             'game_id' => $mlbb->id,
         ]);
+    }
+
+    public function test_admin_can_update_tournament_thumbnail_and_public_landing_displays_it(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $tournament = Tournament::where('status', 'open')->firstOrFail();
+
+        $this->actingAs($admin)->put(route('admin.tournaments.update', $tournament), [
+            'name' => $tournament->name,
+            'description' => $tournament->description,
+            'registration_deadline' => $tournament->registration_deadline->toDateString(),
+            'start_date' => $tournament->start_date->toDateString(),
+            'playoff_date' => $tournament->playoff_date?->toDateString(),
+            'min_teams' => $tournament->min_teams,
+            'max_teams' => $tournament->max_teams,
+            'prize_info' => $tournament->prize_info,
+            'event_type' => $tournament->event_type ?? 'free',
+            'registration_fee' => $tournament->registration_fee ?? 0,
+            'status' => $tournament->status,
+            'thumbnail' => UploadedFile::fake()->createWithContent(
+                'tournament-banner.png',
+                base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAF/gJ+tWwQZQAAAABJRU5ErkJggg==')
+            )->mimeType('image/png'),
+        ])->assertRedirect(route('admin.tournaments.index'));
+
+        $tournament->refresh();
+
+        $this->assertNotNull($tournament->thumbnail);
+        Storage::disk('public')->assertExists($tournament->thumbnail);
+
+        $this->get(route('public.media', ['path' => $tournament->thumbnail]))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        $this->get(route('tournaments'))->assertOk()
+            ->assertSee($tournament->thumbnailUrl(), false);
+        $this->get(route('tournaments.show', $tournament->id))->assertOk()
+            ->assertSee($tournament->thumbnailUrl(), false);
     }
 
     public function test_admin_can_blacklist_and_evaluate_registrations(): void
