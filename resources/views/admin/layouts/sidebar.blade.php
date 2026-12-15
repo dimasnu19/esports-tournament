@@ -42,14 +42,14 @@
                     <li class="{{ request()->routeIs('admin.registrations.*') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.registrations.index') }}" class="waves-effect">
                             <i class="feather-check-square"></i>
-                            <span>Pendaftaran &amp; DQ</span>
+                            <span>Pendaftaran</span>
                         </a>
                     </li>
 
                     <li class="{{ request()->routeIs('admin.payments.*') ? 'mm-active' : '' }}">
                         <a href="{{ route('admin.payments.index') }}" class="waves-effect">
                             <i class="mdi mdi-credit-card-outline"></i>
-                            <span>Pembayaran Sandbox</span>
+                            <span>Pembayaran</span>
                         </a>
                     </li>
 

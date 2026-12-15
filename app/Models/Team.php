@@ -59,4 +59,9 @@ class Team extends Model
     {
         return $this->hasMany(Registration::class);
     }
+
+    public function eventBlacklists(): HasMany
+    {
+        return $this->hasMany(EventBlacklist::class);
+    }
 }

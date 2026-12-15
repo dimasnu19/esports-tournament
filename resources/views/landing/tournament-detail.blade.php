@@ -931,7 +931,19 @@
                                                 ->first()
                                             : null;
                                     @endphp
-                                    @if ($detailCapTeam && empty($userTournamentEntry))
+                                    @if (!empty($eventBlacklistWarning))
+                                        @php
+                                            $warnMeta = $eventBlacklistWarning->severityMeta();
+                                        @endphp
+                                        <div class="alert {{ $warnMeta['landing_class'] ?? 'alert-danger' }} border rounded-3 mb-2 text-start fs-13">
+                                            <strong class="d-block mb-1">{{ $warnMeta['short'] ?? 'Blacklist Event' }}</strong>
+                                            <span class="d-block">{{ $eventBlacklistWarning->warning_message }}</span>
+                                        </div>
+                                        <button type="button" disabled
+                                            class="btn btn-secondary rounded-pill w-100 justify-content-center opacity-75">
+                                            Akun Diblokir dari Event Ini
+                                        </button>
+                                    @elseif ($detailCapTeam && empty($userTournamentEntry))
                                         <form action="{{ route('user.registrations.store', $tournament->id) }}" method="POST">
                                             @csrf
                                             <div class="mb-2">

@@ -3,22 +3,57 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EventBlacklist;
 use App\Models\Registration;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Services\BracketService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
-    public function index(Request $request): View
+    /**
+     * Level 1: Daftar event turnamen beserta ringkasan jumlah pendaftar.
+     */
+    public function index(Request $request): View|RedirectResponse
     {
-        $tournamentId = $request->query('tournament_id');
-        $status = $request->query('status');
+        if ($request->filled('tournament_id')) {
+            return redirect()->route('admin.registrations.tournament', [
+                'tournament' => $request->query('tournament_id'),
+                'status' => $request->query('status'),
+            ]);
+        }
 
-        $tournaments = Tournament::orderBy('name')->get();
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = $request->query('status');
+
+        $tournaments = Tournament::with('game')
+            ->withCount([
+                'registrations',
+                'registrations as pending_count' => fn ($q) => $q->where('status', 'pending'),
+                'registrations as approved_count' => fn ($q) => $q->where('status', 'approved'),
+            ])
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+            ->when($statusFilter, fn ($q) => $q->where('status', $statusFilter))
+            ->orderByDesc('start_date')
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('admin.registrations.index', compact('tournaments', 'search', 'statusFilter'));
+    }
+
+    /**
+     * Level 2: Daftar tim pendaftar pada satu event turnamen.
+     */
+    public function byTournament(Request $request, Tournament $tournament): View
+    {
+        $status = $request->query('status');
+        $search = trim((string) $request->query('q', ''));
+
+        $tournament->load('game');
 
         $registrations = Registration::with([
             'tournament.game',
@@ -26,12 +61,34 @@ class RegistrationController extends Controller
             'team.acceptedMembers.user',
             'payment',
         ])
-            ->when($tournamentId, fn ($q) => $q->where('tournament_id', $tournamentId))
+            ->where('tournament_id', $tournament->id)
             ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($search !== '', function ($q) use ($search) {
+                $q->whereHas('team', function ($tq) use ($search) {
+                    $tq->where('name', 'like', "%{$search}%")
+                        ->orWhereHas('captain', fn ($cq) => $cq->where('name', 'like', "%{$search}%")->orWhere('nickname', 'like', "%{$search}%"));
+                });
+            })
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('admin.registrations.index', compact('registrations', 'tournaments', 'tournamentId', 'status'));
+        return view('admin.registrations.event', compact('tournament', 'registrations', 'status', 'search'));
+    }
+
+    /**
+     * Level 3: Detail tim pendaftar beserta daftar pemain yang berpartisipasi.
+     */
+    public function show(Registration $registration): View
+    {
+        $registration->load([
+            'tournament.game',
+            'team.captain',
+            'team.acceptedMembers.user',
+            'payment',
+        ]);
+
+        return view('admin.registrations.show', compact('registration'));
     }
 
     public function approve(Request $request, Registration $registration): RedirectResponse
@@ -40,6 +97,20 @@ class RegistrationController extends Controller
 
         if ($registration->team->is_blacklisted || $registration->team->captain->is_blacklisted) {
             return back()->with('error', 'Tim atau kapten tim sedang berstatus blacklist.');
+        }
+
+        $eventBlacklisted = Schema::hasTable('event_blacklists')
+            ? EventBlacklist::where('tournament_id', $registration->tournament_id)
+                ->where('is_active', true)
+                ->where(function ($q) use ($registration) {
+                    $q->where('team_id', $registration->team_id)
+                        ->orWhere('user_id', $registration->team->captain_id);
+                })
+                ->exists()
+            : false;
+
+        if ($eventBlacklisted) {
+            return back()->with('error', 'Tim atau kapten tim sedang di-blacklist pada event ini.');
         }
 
         $tournament = $registration->tournament;

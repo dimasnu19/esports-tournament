@@ -91,7 +91,7 @@ class PaymentController extends Controller
         }
 
         return redirect()->route('user.payments.show', $payment)
-            ->with('success', 'Sesi pembayaran Midtrans Sandbox berhasil dibuat. Silakan lanjutkan pembayaran via tombol Midtrans.');
+            ->with('success', 'Sesi pembayaran berhasil dibuat. Silakan selesaikan transaksi melalui jendela pembayaran Midtrans.');
     }
 
     public function syncStatus(Payment $payment, MidtransPaymentService $paymentService): RedirectResponse
@@ -106,11 +106,11 @@ class PaymentController extends Controller
         }
 
         $message = match ($payment->status) {
-            'paid' => "Pembayaran LUNAS terkonfirmasi Midtrans untuk {$payment->invoice_code}! Pendaftaran siap diverifikasi panitia.",
-            'pending' => "Status {$payment->invoice_code} di Midtrans masih PENDING. Selesaikan pembayaran terlebih dahulu.",
-            'expired' => "Transaksi {$payment->invoice_code} di Midtrans telah KEDALUWARSA. Klik Buat Sesi Pembayaran Baru untuk mengulang.",
-            'failed' => "Transaksi {$payment->invoice_code} GAGAL atau dibatalkan di Midtrans. Silakan buat sesi pembayaran baru.",
-            default => "Status terbaru {$payment->invoice_code}: {$payment->status}.",
+            'paid' => "Pembayaran untuk invoice {$payment->invoice_code} telah lunas dan terkonfirmasi. Pendaftaran tim Anda menunggu verifikasi panitia.",
+            'pending' => "Status invoice {$payment->invoice_code} masih menunggu penyelesaian pembayaran di Midtrans.",
+            'expired' => "Sesi pembayaran untuk invoice {$payment->invoice_code} telah kedaluwarsa. Silakan buat sesi pembayaran baru.",
+            'failed' => "Transaksi untuk invoice {$payment->invoice_code} gagal atau dibatalkan. Silakan buat sesi pembayaran baru.",
+            default => "Status terbaru untuk invoice {$payment->invoice_code}: {$payment->status}.",
         };
 
         return redirect()->route('user.payments.show', $payment)

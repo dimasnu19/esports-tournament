@@ -21,6 +21,7 @@ class Tournament extends Model
         'min_teams',
         'max_teams',
         'prize_info',
+        'thumbnail',
         'event_type',
         'registration_fee',
         'status',
@@ -77,5 +78,10 @@ class Tournament extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function eventBlacklists(): HasMany
+    {
+        return $this->hasMany(EventBlacklist::class);
     }
 }

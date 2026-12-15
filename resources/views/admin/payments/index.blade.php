@@ -1,35 +1,29 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Transaksi Pembayaran Midtrans Sandbox')
+@section('title', 'Pembayaran')
 
 @section('content')
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Transaksi Pembayaran Event (Midtrans Sandbox)</h4>
+            <h4 class="mb-0 font-size-18">Pembayaran Event Turnamen</h4>
             <div class="page-title-right">
                 <a href="{{ route('admin.registrations.index') }}" class="btn btn-sm btn-outline-primary">
-                    Verifikasi Pendaftaran
+                    Menu Pendaftaran
                 </a>
             </div>
         </div>
     </div>
 </div>
 
-@if (!$isMidtransConfigured)
-    <div class="alert alert-warning">
-        <strong>Info Konfigurasi:</strong> <code>MIDTRANS_SERVER_KEY</code> belum diisi pada file <code>.env</code>. Sinkronisasi status ke API Midtrans tidak akan aktif sebelum key diisi.
-    </div>
-@endif
-
-<!-- Ringkasan Pembayaran Midtrans -->
+<!-- Ringkasan Pembayaran -->
 <div class="row">
     <div class="col-md-3">
         <div class="card">
             <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Total Pemasukan (Paid)</h6>
+                <h6 class="text-uppercase font-size-12 text-muted mb-2">Total Pemasukan (Lunas)</h6>
                 <span class="h4 text-success mb-0">Rp {{ number_format($summary['total_paid_amount'], 0, ',', '.') }}</span>
-                <small class="text-muted d-block mt-1">Terverifikasi Midtrans</small>
+                <small class="text-muted d-block mt-1">Pembayaran terkonfirmasi</small>
             </div>
         </div>
     </div>
@@ -38,16 +32,16 @@
             <div class="card-body">
                 <h6 class="text-uppercase font-size-12 text-muted mb-2">Transaksi Lunas</h6>
                 <span class="h4 mb-0">{{ $summary['paid_count'] }}</span>
-                <small class="text-muted d-block mt-1">Siap di-Approve panitia</small>
+                <small class="text-muted d-block mt-1">Siap diverifikasi panitia</small>
             </div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card">
             <div class="card-body">
-                <h6 class="text-uppercase font-size-12 text-muted mb-2">Menunggu Bayar</h6>
+                <h6 class="text-uppercase font-size-12 text-muted mb-2">Menunggu Pembayaran</h6>
                 <span class="h4 text-warning mb-0">{{ $summary['pending_count'] }}</span>
-                <small class="text-muted d-block mt-1">Unpaid / Pending Midtrans</small>
+                <small class="text-muted d-block mt-1">Unpaid / Pending</small>
             </div>
         </div>
     </div>
@@ -78,7 +72,7 @@
             <div class="col-md-3 mb-2">
                 <select name="status" class="form-control">
                     <option value="">-- Semua Status --</option>
-                    @foreach (['unpaid' => 'Unpaid', 'pending' => 'Pending', 'paid' => 'Paid (Lunas)', 'failed' => 'Failed', 'expired' => 'Expired'] as $val => $lbl)
+                    @foreach (['unpaid' => 'Unpaid (Belum Bayar)', 'pending' => 'Pending (Menunggu)', 'paid' => 'Paid (Lunas)', 'failed' => 'Failed (Gagal)', 'expired' => 'Expired (Kedaluwarsa)'] as $val => $lbl)
                         <option value="{{ $val }}" {{ $status === $val ? 'selected' : '' }}>{{ $lbl }}</option>
                     @endforeach
                 </select>
@@ -93,25 +87,27 @@
             <table class="table table-centered table-striped mb-0">
                 <thead class="thead-light">
                     <tr>
-                        <th>Invoice &amp; ID Transaksi Midtrans</th>
+                        <th>Invoice &amp; ID Transaksi</th>
                         <th>Event &amp; Tim</th>
                         <th>Metode</th>
                         <th>Nominal</th>
                         <th>Status</th>
-                        <th>Sinkronisasi Midtrans</th>
                     </tr>
                 </thead>
                 <tbody>
                     @php
                         $statusBadge = [
-                            'paid' => 'success',
-                            'pending' => 'info',
-                            'unpaid' => 'warning',
-                            'failed' => 'danger',
-                            'expired' => 'secondary',
+                            'paid' => ['class' => 'success', 'label' => 'Lunas (Paid)'],
+                            'pending' => ['class' => 'info', 'label' => 'Menunggu (Pending)'],
+                            'unpaid' => ['class' => 'warning', 'label' => 'Belum Bayar (Unpaid)'],
+                            'failed' => ['class' => 'danger', 'label' => 'Gagal (Failed)'],
+                            'expired' => ['class' => 'secondary', 'label' => 'Kedaluwarsa (Expired)'],
                         ];
                     @endphp
                     @forelse ($payments as $pay)
+                        @php
+                            $st = $statusBadge[$pay->status] ?? ['class' => 'secondary', 'label' => strtoupper($pay->status)];
+                        @endphp
                         <tr>
                             <td>
                                 <span class="font-weight-bold text-primary">{{ $pay->invoice_code }}</span>
@@ -136,22 +132,14 @@
                             </td>
                             <td class="font-weight-bold">{{ $pay->formattedAmount() }}</td>
                             <td>
-                                <span class="badge badge-{{ $statusBadge[$pay->status] ?? 'secondary' }} text-uppercase">
-                                    {{ $pay->status }}
+                                <span class="badge badge-{{ $st['class'] }} px-2 py-1">
+                                    {{ $st['label'] }}
                                 </span>
-                            </td>
-                            <td class="text-nowrap">
-                                <form action="{{ route('admin.payments.sync', $pay) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    <button type="submit" class="btn btn-sm btn-outline-primary" {{ !$isMidtransConfigured ? 'disabled' : '' }}>
-                                        Cek Status Midtrans
-                                    </button>
-                                </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="5" class="text-center text-muted py-4">
                                 Belum ada transaksi pembayaran event berbayar.
                             </td>
                         </tr>

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Landing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Landing\Concerns\InteractsWithEsportsSchema;
+use App\Models\EventBlacklist;
 use App\Services\EventHistoryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class TournamentController extends Controller
 {
@@ -70,6 +72,7 @@ class TournamentController extends Controller
         $thirdPlaceMatch = null;
         $finalMatch = null;
         $userTournamentEntry = null;
+        $eventBlacklistWarning = null;
 
         if ($this->hasModelTable(\App\Models\Tournament::class, 'tournaments')) {
             $relations = ['game', 'registrations' => function ($q) {
@@ -128,6 +131,13 @@ class TournamentController extends Controller
 
             if (Auth::check()) {
                 $userTournamentEntry = $this->historyService->getUserTournamentEntry((int) Auth::id(), (int) $tournament->id);
+                if (Schema::hasTable('event_blacklists')) {
+                    $eventBlacklistWarning = EventBlacklist::where('tournament_id', $tournament->id)
+                        ->where('user_id', Auth::id())
+                        ->where('is_active', true)
+                        ->latest()
+                        ->first();
+                }
             }
         } else {
             abort(404);
@@ -142,7 +152,8 @@ class TournamentController extends Controller
             'maxPlayoffRound',
             'thirdPlaceMatch',
             'finalMatch',
-            'userTournamentEntry'
+            'userTournamentEntry',
+            'eventBlacklistWarning'
         ));
     }
 }

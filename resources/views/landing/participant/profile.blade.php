@@ -1,16 +1,13 @@
 @extends('landing.layouts.app')
 
 @section('title', 'Profil Saya | Arena E-Sports')
+@section('page_heading', 'Profil & Riwayat Pemain')
+@section('breadcrumb_label', 'Profil')
 
 @section('content')
     @php
         $shouldOpenSettings = $errors->any() || session('open_settings');
     @endphp
-
-    @include('landing.participant._nav', [
-        'pageHeading' => 'Profil & Riwayat Pemain',
-        'breadcrumbLabel' => 'Profil',
-    ])
 
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">

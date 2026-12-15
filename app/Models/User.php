@@ -70,4 +70,14 @@ class User extends Authenticatable
     {
         return $this->avatar ? asset('storage/' . $this->avatar) : null;
     }
+
+    public function eventBlacklists(): HasMany
+    {
+        return $this->hasMany(EventBlacklist::class);
+    }
+
+    public function activeEventBlacklists(): HasMany
+    {
+        return $this->hasMany(EventBlacklist::class)->where('is_active', true);
+    }
 }

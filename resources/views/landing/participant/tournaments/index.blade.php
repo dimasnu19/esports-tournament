@@ -1,13 +1,10 @@
 @extends('landing.layouts.app')
 
 @section('title', 'Turnamen | Arena E-Sports')
+@section('page_heading', 'Turnamen Diikuti & Jadwal Berlangsung')
+@section('breadcrumb_label', 'Turnamen')
 
 @section('content')
-    @include('landing.participant._nav', [
-        'pageHeading' => 'Turnamen Diikuti & Jadwal Berlangsung',
-        'breadcrumbLabel' => 'Turnamen',
-    ])
-
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">
             <div class="bg-white border rounded-4 p-4">

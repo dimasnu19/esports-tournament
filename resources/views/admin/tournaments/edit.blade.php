@@ -18,7 +18,7 @@
     <div class="col-lg-9">
         <div class="card">
             <div class="card-body">
-                <form action="{{ route('admin.tournaments.update', $tournament) }}" method="POST">
+                <form action="{{ route('admin.tournaments.update', $tournament) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
@@ -136,6 +136,22 @@
                         <label for="description">Deskripsi &amp; Peraturan</label>
                         <textarea name="description" id="description" rows="4" class="form-control @error('description') is-invalid @enderror">{{ old('description', $tournament->description) }}</textarea>
                         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thumbnail">Gambar / Banner Turnamen (Opsional)</label>
+                        @if ($tournament->thumbnail)
+                            <div class="mb-2 d-flex align-items-center gap-3">
+                                <img src="{{ asset('storage/' . $tournament->thumbnail) }}" alt="{{ $tournament->name }}" class="rounded border" style="max-height: 120px;">
+                                <div class="custom-control custom-checkbox ml-3">
+                                    <input type="checkbox" class="custom-control-input" id="remove_thumbnail" name="remove_thumbnail" value="1">
+                                    <label class="custom-control-label text-danger" for="remove_thumbnail">Hapus gambar saat ini</label>
+                                </div>
+                            </div>
+                        @endif
+                        <input type="file" name="thumbnail" id="thumbnail" class="form-control-file @error('thumbnail') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <small class="text-muted d-block mt-1">Format: JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</small>
+                        @error('thumbnail') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
 
                     <button type="submit" class="btn btn-primary waves-effect waves-light">Update Turnamen</button>

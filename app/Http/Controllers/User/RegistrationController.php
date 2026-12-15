@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\EventBlacklist;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
@@ -10,6 +11,7 @@ use App\Services\MidtransPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class RegistrationController extends Controller
@@ -50,6 +52,27 @@ class RegistrationController extends Controller
         $blacklistedMember = $team->acceptedMembers->first(fn ($m) => (bool) ($m->user?->is_blacklisted));
         if ($blacklistedMember) {
             return back()->with('error', 'Salah satu anggota tim Anda berstatus blacklist.');
+        }
+
+        $participatingUserIds = collect([$user->id])
+            ->merge($team->acceptedMembers->pluck('user_id'))
+            ->filter()
+            ->unique()
+            ->values();
+
+        $eventBlacklist = Schema::hasTable('event_blacklists')
+            ? EventBlacklist::where('tournament_id', $tournament->id)
+                ->where('is_active', true)
+                ->where(function ($q) use ($team, $participatingUserIds) {
+                    $q->where('team_id', $team->id)
+                        ->orWhereIn('user_id', $participatingUserIds);
+                })
+                ->latest()
+                ->first()
+            : null;
+
+        if ($eventBlacklist) {
+            return back()->with('error', $eventBlacklist->warning_message);
         }
 
         if ($tournament->approvedRegistrations()->count() >= $tournament->max_teams) {

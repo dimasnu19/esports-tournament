@@ -84,9 +84,11 @@
                                 'completed' => 'Selesai',
                             ];
                             $statusLabel = $statusLabels[$tour->status] ?? ucfirst($tour->status);
-                            $tourThumb = !empty($tour->game?->logo)
-                                ? asset('storage/' . $tour->game->logo)
-                                : asset('assets/landing/img/home-1/restaurant-thumb' . (($index % 4) + 1) . '.jpg');
+                            $tourThumb = !empty($tour->thumbnail)
+                                ? asset('storage/' . $tour->thumbnail)
+                                : (!empty($tour->game?->logo)
+                                    ? asset('storage/' . $tour->game->logo)
+                                    : asset('assets/landing/img/home-1/restaurant-thumb' . (($index % 4) + 1) . '.jpg'));
                             $startDate = $tour->start_date
                                 ? \Carbon\Carbon::parse($tour->start_date)->translatedFormat('d M Y')
                                 : '-';

@@ -93,14 +93,13 @@
                             @endif
 
                             <div class="content">
-                                <!-- Metadata Penulis & Tanggal -->
+                                <!-- Metadata Admin & Tanggal -->
                                 <div class="d-flex align-items-center flex-wrap gap-xxl-5 gap-xl-4 gap-lg-3 gap-2 mb-3">
                                     <div class="recent-ads-item card-effect d-flex align-items-center gap-xl-3 gap-2">
                                         <img src="{{ asset('assets/landing/img/inner/blog-author.png') }}"
-                                            alt="author" class="rounded-circle">
+                                            alt="admin" class="rounded-circle">
                                         <div class="content">
-                                            <span class="fs-14 text-clr mb-0 lh-1 d-block">Penulis</span>
-                                            <span class="fs-16 fw-semibold text-black">{{ $authorName }}</span>
+                                            <span class="fs-16 fw-semibold text-black">Admin</span>
                                         </div>
                                     </div>
                                     <div class="content">

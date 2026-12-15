@@ -124,13 +124,23 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
 
         // Evaluasi Tim & Blacklist
         Route::get('/admin/teams', [AdminTeamController::class, 'index'])->name('teams.index');
+        Route::get('/admin/teams/event/{tournament}', [AdminTeamController::class, 'byTournament'])
+            ->name('teams.tournament');
+        Route::post('/admin/teams/event/{tournament}/team/{team}/blacklist', [AdminTeamController::class, 'blacklistForEvent'])
+            ->name('teams.event.blacklist');
+        Route::delete('/admin/teams/event/{tournament}/team/{team}/blacklist', [AdminTeamController::class, 'unblacklistForEvent'])
+            ->name('teams.event.unblacklist');
         Route::patch('/admin/teams/{team}/blacklist', [AdminTeamController::class, 'toggleTeamBlacklist'])
             ->name('teams.blacklist');
         Route::patch('/admin/users/{user}/blacklist', [AdminTeamController::class, 'toggleUserBlacklist'])
             ->name('users.blacklist');
 
-        // Verifikasi Pendaftaran & Diskualifikasi
+        // Pendaftaran Event (Per Event -> Tim -> Roster Partisipan)
         Route::get('/admin/registrations', [AdminRegistrationController::class, 'index'])->name('registrations.index');
+        Route::get('/admin/registrations/event/{tournament}', [AdminRegistrationController::class, 'byTournament'])
+            ->name('registrations.tournament');
+        Route::get('/admin/registrations/{registration}', [AdminRegistrationController::class, 'show'])
+            ->name('registrations.show');
         Route::patch('/admin/registrations/{registration}/approve', [AdminRegistrationController::class, 'approve'])
             ->name('registrations.approve');
         Route::patch('/admin/registrations/{registration}/reject', [AdminRegistrationController::class, 'reject'])

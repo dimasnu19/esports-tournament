@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\Tournament;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TournamentController extends Controller
@@ -53,6 +54,7 @@ class TournamentController extends Controller
             'min_teams' => ['required', 'integer', 'min:4', 'max:128'],
             'max_teams' => ['required', 'integer', 'gte:min_teams', 'max:256'],
             'prize_info' => ['nullable', 'string'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'event_type' => ['nullable', 'in:free,paid'],
             'registration_fee' => ['nullable', 'integer', 'min:0', 'max:50000000'],
             'status' => ['required', 'in:draft,open,closed,ongoing,completed'],
@@ -66,8 +68,14 @@ class TournamentController extends Controller
                 ->withErrors(['registration_fee' => 'Biaya pendaftaran minimal Rp 1.000 untuk event berbayar.']);
         }
 
+        $thumbnailPath = null;
+        if ($request->hasFile('thumbnail')) {
+            $thumbnailPath = $request->file('thumbnail')->store('tournaments', 'public');
+        }
+
         Tournament::create([
             ...$validated,
+            'thumbnail' => $thumbnailPath,
             'event_type' => $eventType,
             'registration_fee' => $registrationFee,
             'game_id' => $defaultGame->id,
@@ -113,6 +121,8 @@ class TournamentController extends Controller
             'min_teams' => ['required', 'integer', 'min:4', 'max:128'],
             'max_teams' => ['required', 'integer', 'gte:min_teams', 'max:256'],
             'prize_info' => ['nullable', 'string'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_thumbnail' => ['nullable', 'boolean'],
             'event_type' => ['nullable', 'in:free,paid'],
             'registration_fee' => ['nullable', 'integer', 'min:0', 'max:50000000'],
             'status' => ['required', 'in:draft,open,closed,ongoing,completed'],
@@ -133,8 +143,22 @@ class TournamentController extends Controller
                 ->with('error', 'Generate bracket terlebih dahulu sebelum mengubah status turnamen menjadi Ongoing.');
         }
 
+        $thumbnailPath = $tournament->thumbnail;
+        if ($request->hasFile('thumbnail')) {
+            if ($tournament->thumbnail) {
+                Storage::disk('public')->delete($tournament->thumbnail);
+            }
+            $thumbnailPath = $request->file('thumbnail')->store('tournaments', 'public');
+        } elseif ($request->boolean('remove_thumbnail') && $tournament->thumbnail) {
+            Storage::disk('public')->delete($tournament->thumbnail);
+            $thumbnailPath = null;
+        }
+
+        unset($validated['remove_thumbnail']);
+
         $tournament->update([
             ...$validated,
+            'thumbnail' => $thumbnailPath,
             'event_type' => $eventType,
             'registration_fee' => $registrationFee,
             'game_id' => $defaultGame->id,

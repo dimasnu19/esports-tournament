@@ -1,13 +1,10 @@
 @extends('landing.layouts.app')
 
 @section('title', 'Buat Tim Baru | Arena E-Sports')
+@section('page_heading', 'Buat Tim Mobile Legends Baru')
+@section('breadcrumb_label', 'Buat Tim')
 
 @section('content')
-    @include('landing.participant._nav', [
-        'pageHeading' => 'Buat Tim Mobile Legends Baru',
-        'breadcrumbLabel' => 'Buat Tim',
-    ])
-
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">
             <div class="row justify-content-center">

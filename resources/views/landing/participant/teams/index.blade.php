@@ -1,13 +1,10 @@
 @extends('landing.layouts.app')
 
 @section('title', 'Kelola Tim | Arena E-Sports')
+@section('page_heading', $isCaptain ? 'Kelola Tim (Kapten)' : 'Tim Saya')
+@section('breadcrumb_label', 'Kelola Tim')
 
 @section('content')
-    @include('landing.participant._nav', [
-        'pageHeading' => $isCaptain ? 'Kelola Tim (Kapten)' : 'Tim Saya',
-        'breadcrumbLabel' => 'Kelola Tim',
-    ])
-
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">
             @if ($pendingInvitations->isNotEmpty())

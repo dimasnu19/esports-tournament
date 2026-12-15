@@ -72,27 +72,17 @@
             </div>
 
             <div class="details-common-box white-bg rounded-4 wow fadeInUp" data-wow-delay=".3s">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-                    <div>
-                        <h4 class="text-black fw-semibold mb-1">Rekap Hasil Pertandingan</h4>
-                        <span class="fs-14 text-clr">Mobile Legends: Bang Bang (5v5) &bull; Skor akhir serta kemenangan Walkover (WO)</span>
-                    </div>
-                    <a href="{{ route('tournaments') }}" class="theme-btn py-2 px-3 fs-14 rounded-pill">
-                        Lihat Turnamen <i class="fa-solid fa-trophy ms-1"></i>
-                    </a>
-                </div>
-
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0" style="min-width: 880px;">
                         <thead class="black-bg text-white">
                             <tr>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Event MLBB</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Babak &amp; Skema</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold text-end">Tim 1</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold text-center">Skor</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Tim 2</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold">Pemenang</th>
-                                <th class="py-3 px-3 fs-15 fw-semibold text-end">Status</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold" style="width: 22%;">Event MLBB</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold text-nowrap" style="width: 17%;">Babak &amp; Skema</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold text-end" style="width: 17%;">Tim 1</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold text-center text-nowrap" style="width: 10%;">Skor</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold" style="width: 17%;">Tim 2</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold" style="width: 10%;">Pemenang</th>
+                                <th class="py-3 px-3 fs-15 fw-semibold text-end text-nowrap" style="width: 7%;">Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -110,25 +100,27 @@
                                             <span class="fs-13 text-clr">Mobile Legends: Bang Bang</span>
                                         </td>
                                         <td class="py-3 px-3">
-                                            <span class="badge bg-dark rounded-pill px-3 py-1 me-1">{{ $fmt['stage_label'] }}</span>
-                                            <span class="badge theme-bg text-white rounded-pill px-2 py-1">{{ $fmt['bo_code'] }}</span>
+                                            <div class="d-inline-flex flex-wrap align-items-center gap-1">
+                                                <span class="badge bg-dark rounded-pill px-3 py-1 text-nowrap">{{ $fmt['stage_label'] }}</span>
+                                                <span class="badge theme-bg text-white rounded-pill px-2 py-1 text-nowrap">{{ $fmt['bo_code'] }}</span>
+                                            </div>
                                         </td>
                                         <td class="py-3 px-3 text-end {{ $match->winner_id == $match->team1_id ? 'fw-bold theme-clr' : 'text-black' }}">
                                             {{ $match->team1->name ?? 'TBD' }}
                                         </td>
-                                        <td class="py-3 px-3 text-center">
-                                            <span class="theme-bg text-white fw-bold px-3 py-1 rounded-2 fs-15">
+                                        <td class="py-3 px-3 text-center text-nowrap">
+                                            <span class="theme-bg text-white fw-bold px-3 py-1 rounded-2 fs-15 d-inline-flex align-items-center justify-content-center text-nowrap" style="min-width: 68px;">
                                                 {{ $match->score1 ?? 0 }} - {{ $match->score2 ?? 0 }}
                                             </span>
                                         </td>
                                         <td class="py-3 px-3 {{ $match->winner_id == $match->team2_id ? 'fw-bold theme-clr' : 'text-black' }}">
                                             {{ $match->team2->name ?? 'TBD' }}
                                         </td>
-                                        <td class="py-3 px-3 fw-semibold text-success">
+                                        <td class="py-3 px-3 fw-semibold text-success text-nowrap">
                                             <i class="fa-solid fa-trophy me-1"></i>
                                             {{ $match->winner->name ?? '-' }}
                                         </td>
-                                        <td class="py-3 px-3 text-end">
+                                        <td class="py-3 px-3 text-end text-nowrap">
                                             @if ($match->status === 'walkover')
                                                 <span class="badge bg-warning text-dark">Walkover (WO)</span>
                                             @else

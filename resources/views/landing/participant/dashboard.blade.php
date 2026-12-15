@@ -1,13 +1,10 @@
 @extends('landing.layouts.app')
 
 @section('title', 'Dashboard Profil | Arena E-Sports')
+@section('page_heading', 'Dashboard Profil')
+@section('breadcrumb_label', 'Dashboard')
 
 @section('content')
-    @include('landing.participant._nav', [
-        'pageHeading' => 'Dashboard Profil',
-        'breadcrumbLabel' => 'Dashboard',
-    ])
-
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">
             <!-- 3 Metrik Utama Ringkas -->

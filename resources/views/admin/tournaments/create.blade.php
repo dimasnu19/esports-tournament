@@ -18,7 +18,7 @@
     <div class="col-lg-9">
         <div class="card">
             <div class="card-body">
-                <form action="{{ route('admin.tournaments.store') }}" method="POST">
+                <form action="{{ route('admin.tournaments.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
                     <div class="row">
@@ -137,6 +137,13 @@
                         <label for="description">Deskripsi &amp; Peraturan Turnamen</label>
                         <textarea name="description" id="description" rows="4" class="form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
                         @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="thumbnail">Gambar / Banner Turnamen (Opsional)</label>
+                        <input type="file" name="thumbnail" id="thumbnail" class="form-control-file @error('thumbnail') is-invalid @enderror" accept="image/jpeg,image/png,image/webp">
+                        <small class="text-muted d-block mt-1">Format: JPG, JPEG, PNG, atau WEBP (maks. 2 MB).</small>
+                        @error('thumbnail') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="alert alert-info">

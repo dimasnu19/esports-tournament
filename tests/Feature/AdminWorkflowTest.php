@@ -283,4 +283,84 @@ class AdminWorkflowTest extends TestCase
         $this->assertSame('walkover', $r1Regular->status);
         $this->assertSame($opponentId, $r1Regular->winner_id);
     }
+
+    public function test_admin_event_drilldown_payments_and_event_complaint_blacklist(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+        $reg = Registration::with(['tournament', 'team.captain', 'team.acceptedMembers.user'])
+            ->firstOrFail();
+        $tournament = $reg->tournament;
+        $tournament->update(['status' => 'open']);
+
+        $this->actingAs($admin);
+
+        // 1. Pendaftaran: Level 1 (Nama Event) -> Level 2 (Tim Pendaftar) -> Level 3 (Partisipan)
+        $this->get(route('admin.registrations.index'))
+            ->assertOk()
+            ->assertSee($tournament->name)
+            ->assertDontSee('Pendaftaran & DQ');
+
+        $this->get(route('admin.registrations.tournament', $tournament))
+            ->assertOk()
+            ->assertSee($reg->team->name);
+
+        $this->get(route('admin.registrations.show', $reg))
+            ->assertOk()
+            ->assertSee($reg->team->captain->name);
+
+        // 2. Pembayaran: tanpa tombol/kolom Sinkronisasi Midtrans
+        $this->get(route('admin.payments.index'))
+            ->assertOk()
+            ->assertSee('Pembayaran Event Turnamen')
+            ->assertDontSee('Sinkronisasi Midtrans')
+            ->assertDontSee('Cek Status Midtrans');
+
+        // 3. Tim & Blacklist: Level 1 (Nama Event + Jumlah Pendaftar) -> Level 2 (Tim + Blacklist Aduan)
+        $this->get(route('admin.teams.index'))
+            ->assertOk()
+            ->assertSee($tournament->name)
+            ->assertSee('Tim Pendaftar');
+
+        $this->get(route('admin.teams.tournament', $tournament))
+            ->assertOk()
+            ->assertSee($reg->team->name)
+            ->assertSee('Aktifkan Blacklist');
+
+        // Blacklist gagal tanpa laporan aduan & tingkatan peringatan
+        $this->post(route('admin.teams.event.blacklist', [$tournament, $reg->team]), [
+            'severity_level' => '',
+            'complaint_report' => '',
+        ])->assertSessionHasErrors(['severity_level', 'complaint_report']);
+
+        // Blacklist aktif setelah laporan aduan & tingkatan diisi
+        $this->post(route('admin.teams.event.blacklist', [$tournament, $reg->team]), [
+            'severity_level' => 'sedang',
+            'complaint_report' => 'Terbukti menggunakan akun joki pada babak kualifikasi.',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseHas('event_blacklists', [
+            'tournament_id' => $tournament->id,
+            'team_id' => $reg->team_id,
+            'user_id' => $reg->team->captain_id,
+            'severity_level' => 'sedang',
+            'is_active' => 1,
+        ]);
+
+        // Kapten akun menerima peringatan bertingkat dan langsung diblokir mendaftar pada event tersebut
+        $captain = $reg->team->captain;
+        $this->actingAs($captain);
+
+        $this->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('Sedang (Tingkat 2)')
+            ->assertSee('Terbukti menggunakan akun joki pada babak kualifikasi.');
+
+        $this->get(route('tournaments.show', $tournament->id))
+            ->assertOk()
+            ->assertSee('Akun Diblokir dari Event Ini');
+
+        $this->post(route('user.registrations.store', $tournament))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+    }
 }
