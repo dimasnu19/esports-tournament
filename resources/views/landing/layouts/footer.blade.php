@@ -6,9 +6,9 @@
                 <div class="col-xl-3 col-lg-3 col-md-5 col-sm-6 wow fadeInUp" data-wow-delay=".2s">
                     <div class="single-footer-widget pt-0 pb-0">
                         <div class="widget-head">
-                            <a href="{{ route('home') }}">
-                                <img src="{{ asset('assets/landing/img/logo/logo-theme.png') }}"
-                                    alt="Logo Turnamen E-Sports">
+                            <a href="{{ route('home') }}" class="d-inline-block">
+                                <img src="{{ asset('assets/landing/img/logo/logo-white.png') }}"
+                                    alt="Logo Turnamen E-Sports" class="footer-logo-img">
                             </a>
                         </div>
                         <div class="footer-content">

@@ -47,7 +47,7 @@
             @endif
 
             @if ($activeTeam)
-                @include('landing.participant.teams._panel', [
+                @include('landing.participant.teams.panel', [
                     'team' => $activeTeam,
                     'isCaptain' => $isCaptain,
                     'isLocked' => $isLocked,

@@ -6539,4 +6539,55 @@ input.main-search-input::placeholder {
   height: auto;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Footer Logo Sizing (matches .header-1 .header-logo img) */
+.footer-widget-wrapper .single-footer-widget .widget-head img.footer-logo-img {
+  width: auto;
+  max-width: 125px;
+  max-height: 58px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+@media (max-width: 450px) {
+  .footer-widget-wrapper .single-footer-widget .widget-head img.footer-logo-img {
+    max-width: 96px;
+    max-height: 44px;
+  }
+}
+
+/* Article Thumbnail Container Fitting */
+.blog-section .blog-single-item .thumb {
+  width: 100%;
+  aspect-ratio: 370 / 430;
+  overflow: hidden;
+}
+.blog-section .blog-single-item .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.blogs-section .blog-single-item .thumb {
+  width: 100%;
+  aspect-ratio: 820 / 503;
+  overflow: hidden;
+}
+.blogs-section .blog-single-item .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.recente-ads-inner .recent-ads-item img {
+  width: 90px;
+  min-width: 90px;
+  height: 96px;
+  object-fit: cover;
+  object-position: center;
+  flex-shrink: 0;
+  display: block;
 }/*# sourceMappingURL=main.css.map */

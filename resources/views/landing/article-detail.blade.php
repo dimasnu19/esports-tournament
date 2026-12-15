@@ -8,7 +8,8 @@
         $thumbnail = !empty($article->thumbnail)
             ? asset('storage/' . $article->thumbnail)
             : asset('assets/landing/img/inner/blog-detail-big1.jpg');
-        $authorName = $article->author->name ?? ($roleGuide['author'] ?? 'Panitia Arena');
+        $authorName = $article->author->name ?? ($roleGuide['author'] ?? 'Admin');
+        $authorAvatar = $article?->author?->avatarUrl() ?? asset('assets/landing/img/inner/blog-author.png');
         $pubDate = $article->published_at ?? ($article->created_at ?? null);
         $publishedDate = $pubDate
             ? \Carbon\Carbon::parse($pubDate)->translatedFormat('d F Y')
@@ -96,10 +97,11 @@
                                 <!-- Metadata Admin & Tanggal -->
                                 <div class="d-flex align-items-center flex-wrap gap-xxl-5 gap-xl-4 gap-lg-3 gap-2 mb-3">
                                     <div class="recent-ads-item card-effect d-flex align-items-center gap-xl-3 gap-2">
-                                        <img src="{{ asset('assets/landing/img/inner/blog-author.png') }}"
-                                            alt="admin" class="rounded-circle">
+                                        <img src="{{ $authorAvatar }}"
+                                            alt="{{ $authorName }}" class="rounded-circle" style="width: 44px; height: 44px; object-fit: cover;">
                                         <div class="content">
-                                            <span class="fs-16 fw-semibold text-black">Admin</span>
+                                            <span class="fs-14 text-clr mb-0 lh-1 d-block">Admin</span>
+                                            <span class="fs-16 fw-semibold text-black">{{ $authorName }}</span>
                                         </div>
                                     </div>
                                     <div class="content">

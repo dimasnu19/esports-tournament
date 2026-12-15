@@ -110,6 +110,9 @@ class ArticleController extends Controller
             $article->thumbnail = $request->file('thumbnail')->store('articles', 'public');
         }
 
+        if (auth()->id()) {
+            $article->author_id = auth()->id();
+        }
         $article->title = $validated['title'];
         $article->category = $validated['category'] ?? ($article->category ?? 'news');
         $article->badge_label = $validated['badge_label'] ?? null;
@@ -120,7 +123,7 @@ class ArticleController extends Controller
         }
         $article->content = $validated['content'];
         $article->is_published = $isPublished;
-        if ($isPublished && !$article->published_at) {
+        if ($isPublished) {
             $article->published_at = now();
         }
         $article->save();
