@@ -27,7 +27,7 @@ return new class extends Migration
                 $table->foreignId('team_id')->constrained('teams')->cascadeOnDelete();
                 $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
                 $table->string('invoice_code')->unique();
-                $table->string('payment_gateway', 50)->default('sandbox_sim');
+                $table->string('payment_gateway', 50)->default('midtrans_sandbox');
                 $table->string('payment_method', 50)->nullable();
                 $table->unsignedInteger('amount')->default(0);
                 $table->string('status', 30)->default('unpaid'); // unpaid, pending, paid, failed, expired

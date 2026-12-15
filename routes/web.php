@@ -18,6 +18,7 @@ use App\Http\Controllers\Landing\LeaderboardController;
 use App\Http\Controllers\Landing\ResultController;
 use App\Http\Controllers\Landing\ScheduleController;
 use App\Http\Controllers\Landing\TournamentController;
+use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\PaymentController as UserPaymentController;
 use App\Http\Controllers\User\ProfileController as UserProfileController;
@@ -36,6 +37,9 @@ Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
 Route::get('/results', [ResultController::class, 'index'])->name('results');
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
 Route::get('/pemain/{identifier}', [HistoryController::class, 'player'])->name('player.history');
+
+Route::post('/payments/midtrans/notification', [MidtransWebhookController::class, 'handle'])
+    ->name('payments.midtrans.notification');
 
 // Autentikasi (Login, Register, Logout)
 Route::middleware('guest')->group(function () {
@@ -86,11 +90,11 @@ Route::middleware(['auth', 'check.blacklist', 'role:user'])
         Route::get('/pendaftaran', [UserRegistrationController::class, 'index'])->name('registrations.index');
         Route::post('/turnamen/{tournament}/daftar', [UserRegistrationController::class, 'store'])->name('registrations.store');
 
-        // Payment Gateway Simulator Sandbox (Peserta)
+        // Midtrans Sandbox Payment Gateway (Peserta)
         Route::get('/pembayaran', [UserPaymentController::class, 'index'])->name('payments.index');
         Route::get('/pembayaran/{payment}', [UserPaymentController::class, 'show'])->name('payments.show');
         Route::post('/pembayaran/{payment}/checkout', [UserPaymentController::class, 'checkout'])->name('payments.checkout');
-        Route::post('/pembayaran/{payment}/simulate', [UserPaymentController::class, 'simulate'])->name('payments.simulate');
+        Route::post('/pembayaran/{payment}/sync', [UserPaymentController::class, 'syncStatus'])->name('payments.sync');
     });
 
 // Panel Admin / Panitia
@@ -138,11 +142,11 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
         Route::delete('/admin/registrations/{registration}', [AdminRegistrationController::class, 'destroy'])
             ->name('registrations.destroy');
 
-        // Manajemen Pembayaran Sandbox
+        // Manajemen Pembayaran Midtrans
         Route::get('/admin/payments', [AdminPaymentController::class, 'index'])
             ->name('payments.index');
-        Route::post('/admin/payments/{payment}/simulate', [AdminPaymentController::class, 'simulateWebhook'])
-            ->name('payments.simulate');
+        Route::post('/admin/payments/{payment}/sync', [AdminPaymentController::class, 'syncStatus'])
+            ->name('payments.sync');
 
         // Manajemen Bracket
         Route::get('/admin/brackets/{tournament?}', [AdminBracketController::class, 'show'])->name('brackets.show');

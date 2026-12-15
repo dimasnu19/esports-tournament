@@ -1,12 +1,12 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Transaksi Pembayaran Sandbox')
+@section('title', 'Transaksi Pembayaran Midtrans Sandbox')
 
 @section('content')
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-flex align-items-center justify-content-between">
-            <h4 class="mb-0 font-size-18">Transaksi Pembayaran Event (Simulator Sandbox)</h4>
+            <h4 class="mb-0 font-size-18">Transaksi Pembayaran Event (Midtrans Sandbox)</h4>
             <div class="page-title-right">
                 <a href="{{ route('admin.registrations.index') }}" class="btn btn-sm btn-outline-primary">
                     Verifikasi Pendaftaran
@@ -16,14 +16,20 @@
     </div>
 </div>
 
-<!-- Ringkasan Pembayaran Sandbox -->
+@if (!$isMidtransConfigured)
+    <div class="alert alert-warning">
+        <strong>Info Konfigurasi:</strong> <code>MIDTRANS_SERVER_KEY</code> belum diisi pada file <code>.env</code>. Sinkronisasi status ke API Midtrans tidak akan aktif sebelum key diisi.
+    </div>
+@endif
+
+<!-- Ringkasan Pembayaran Midtrans -->
 <div class="row">
     <div class="col-md-3">
         <div class="card">
             <div class="card-body">
                 <h6 class="text-uppercase font-size-12 text-muted mb-2">Total Pemasukan (Paid)</h6>
                 <span class="h4 text-success mb-0">Rp {{ number_format($summary['total_paid_amount'], 0, ',', '.') }}</span>
-                <small class="text-muted d-block mt-1">Simulasi Sandbox Lunas</small>
+                <small class="text-muted d-block mt-1">Terverifikasi Midtrans</small>
             </div>
         </div>
     </div>
@@ -41,7 +47,7 @@
             <div class="card-body">
                 <h6 class="text-uppercase font-size-12 text-muted mb-2">Menunggu Bayar</h6>
                 <span class="h4 text-warning mb-0">{{ $summary['pending_count'] }}</span>
-                <small class="text-muted d-block mt-1">Unpaid / Pending Checkout</small>
+                <small class="text-muted d-block mt-1">Unpaid / Pending Midtrans</small>
             </div>
         </div>
     </div>
@@ -87,12 +93,12 @@
             <table class="table table-centered table-striped mb-0">
                 <thead class="thead-light">
                     <tr>
-                        <th>Invoice &amp; Ref Sandbox</th>
+                        <th>Invoice &amp; ID Transaksi Midtrans</th>
                         <th>Event &amp; Tim</th>
                         <th>Metode</th>
                         <th>Nominal</th>
                         <th>Status</th>
-                        <th>Aksi Simulator Webhook</th>
+                        <th>Sinkronisasi Midtrans</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -110,7 +116,7 @@
                             <td>
                                 <span class="font-weight-bold text-primary">{{ $pay->invoice_code }}</span>
                                 <small class="d-block text-muted">
-                                    Ref: {{ $pay->sandbox_reference ?: '-' }}
+                                    Trx ID: {{ $pay->sandbox_reference ?: '-' }}
                                 </small>
                                 @if ($pay->paid_at)
                                     <small class="text-success d-block">Lunas: {{ $pay->paid_at->format('d M Y H:i') }}</small>
@@ -125,7 +131,7 @@
                             <td>
                                 <div>{{ $pay->methodLabel() }}</div>
                                 @if ($pay->va_number)
-                                    <small class="text-muted">Kode: {{ \Illuminate\Support\Str::limit($pay->va_number, 20) }}</small>
+                                    <small class="text-muted">VA/Kode: {{ \Illuminate\Support\Str::limit($pay->va_number, 20) }}</small>
                                 @endif
                             </td>
                             <td class="font-weight-bold">{{ $pay->formattedAmount() }}</td>
@@ -135,33 +141,12 @@
                                 </span>
                             </td>
                             <td class="text-nowrap">
-                                @if ($pay->status !== 'paid')
-                                    <form action="{{ route('admin.payments.simulate', $pay) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="outcome" value="paid">
-                                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Simulasikan webhook LUNAS untuk {{ $pay->invoice_code }}?')">
-                                            Simulasi Lunas
-                                        </button>
-                                    </form>
-                                @endif
-                                @if ($pay->status !== 'failed')
-                                    <form action="{{ route('admin.payments.simulate', $pay) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="outcome" value="failed">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            Gagal
-                                        </button>
-                                    </form>
-                                @endif
-                                @if (in_array($pay->status, ['paid', 'failed', 'expired'], true))
-                                    <form action="{{ route('admin.payments.simulate', $pay) }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="outcome" value="reset">
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                            Reset
-                                        </button>
-                                    </form>
-                                @endif
+                                <form action="{{ route('admin.payments.sync', $pay) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" {{ !$isMidtransConfigured ? 'disabled' : '' }}>
+                                        Cek Status Midtrans
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty

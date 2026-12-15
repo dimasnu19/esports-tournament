@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
             'check.blacklist' => \App\Http\Middleware\CheckBlacklist::class,
         ]);
+
+        $middleware->validateCsrfTokens(except: [
+            'payments/midtrans/notification',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

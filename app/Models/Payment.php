@@ -22,6 +22,8 @@ class Payment extends Model
         'status',
         'va_number',
         'sandbox_reference',
+        'snap_token',
+        'snap_redirect_url',
         'paid_at',
         'expired_at',
         'payload',
@@ -65,13 +67,21 @@ class Payment extends Model
     public function methodLabel(): string
     {
         return match ($this->payment_method) {
-            'qris' => 'QRIS Sandbox',
-            'va_bca' => 'Virtual Account BCA',
-            'va_bri' => 'Virtual Account BRI',
-            'va_mandiri' => 'Virtual Account Mandiri',
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'dana' => 'DANA',
+            'bca_va', 'va_bca' => 'Virtual Account BCA',
+            'bni_va' => 'Virtual Account BNI',
+            'bri_va', 'va_bri' => 'Virtual Account BRI',
+            'permata_va' => 'Virtual Account Permata',
+            'echannel', 'mandiri_bill', 'va_mandiri' => 'Mandiri Bill / VA',
+            'bank_transfer' => 'Transfer Bank / Virtual Account',
+            'credit_card' => 'Kartu Kredit / Debit',
+            'cstore' => 'Gerai Retail (Alfamart/Indomaret)',
             'ewallet_gopay' => 'E-Wallet GoPay',
             'ewallet_dana' => 'E-Wallet DANA',
-            default => $this->payment_method ? strtoupper($this->payment_method) : 'Belum Dipilih',
+            default => $this->payment_method ? strtoupper(str_replace('_', ' ', $this->payment_method)) : 'Dipilih di Midtrans Snap',
         };
     }
 }

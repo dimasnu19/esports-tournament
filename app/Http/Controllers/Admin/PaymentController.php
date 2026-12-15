@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Tournament;
-use App\Services\SandboxPaymentService;
+use App\Services\MidtransPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PaymentController extends Controller
 {
@@ -37,28 +38,32 @@ class PaymentController extends Controller
             'failed_count' => Payment::whereIn('status', ['failed', 'expired'])->count(),
         ];
 
+        $isMidtransConfigured = app(MidtransPaymentService::class)->isConfigured();
+
         return view('admin.payments.index', compact(
             'payments',
             'tournaments',
             'tournamentId',
             'status',
-            'summary'
+            'summary',
+            'isMidtransConfigured'
         ));
     }
 
-    public function simulateWebhook(Request $request, Payment $payment, SandboxPaymentService $paymentService): RedirectResponse
+    public function syncStatus(Payment $payment, MidtransPaymentService $paymentService): RedirectResponse
     {
-        $validated = $request->validate([
-            'outcome' => ['required', 'in:paid,failed,expired,reset'],
-        ]);
+        try {
+            $payment = $paymentService->syncTransactionStatus($payment);
+        } catch (RuntimeException $e) {
+            return back()->with('error', "{$payment->invoice_code}: {$e->getMessage()}");
+        }
 
-        $paymentService->simulateWebhook($payment, $validated['outcome'], 'Admin Sandbox Simulator');
-
-        $label = match ($validated['outcome']) {
-            'paid' => 'Pembayaran ditandai LUNAS (Paid) via Sandbox.',
-            'failed' => 'Pembayaran disimulasikan GAGAL (Failed).',
-            'expired' => 'Tagihan disimulasikan KEDALUWARSA (Expired).',
-            'reset' => 'Tagihan dikembalikan ke status UNPAID untuk uji ulang.',
+        $label = match ($payment->status) {
+            'paid' => 'Status tersinkron: LUNAS (Paid) di Midtrans.',
+            'pending' => 'Status tersinkron: masih PENDING di Midtrans.',
+            'expired' => 'Status tersinkron: KEDALUWARSA (Expired) di Midtrans.',
+            'failed' => 'Status tersinkron: GAGAL / DIBATALKAN di Midtrans.',
+            default => "Status terbaru: {$payment->status}.",
         };
 
         return back()->with('success', "{$payment->invoice_code}: {$label}");

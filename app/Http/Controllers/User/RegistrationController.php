@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Registration;
 use App\Models\Team;
 use App\Models\Tournament;
-use App\Services\SandboxPaymentService;
+use App\Services\MidtransPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,7 +19,7 @@ class RegistrationController extends Controller
         return redirect()->route('user.tournaments.index');
     }
 
-    public function store(Request $request, Tournament $tournament, SandboxPaymentService $paymentService): RedirectResponse
+    public function store(Request $request, Tournament $tournament, MidtransPaymentService $paymentService): RedirectResponse
     {
         $user = Auth::user();
         $team = Team::with(['game', 'acceptedMembers.user'])->where('captain_id', $user->id)->first();
@@ -85,7 +85,7 @@ class RegistrationController extends Controller
             $payment = $paymentService->createInvoiceForRegistration($registration, (int) $user->id);
 
             return redirect()->route('user.payments.show', $payment)
-                ->with('success', "Tim {$team->name} terdaftar di {$tournament->name}. Silakan selesaikan pembayaran {$tournament->formattedFee()} pada Simulator Sandbox berikut.");
+                ->with('success', "Tim {$team->name} terdaftar di {$tournament->name}. Silakan selesaikan pembayaran {$tournament->formattedFee()} melalui Midtrans Sandbox.");
         }
 
         return redirect()->route('user.tournaments.index')

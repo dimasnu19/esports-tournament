@@ -12,9 +12,10 @@ use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Services\BracketService;
-use App\Services\SandboxPaymentService;
+use App\Services\MidtransPaymentService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DummyDataSeeder extends Seeder
 {
@@ -23,7 +24,7 @@ class DummyDataSeeder extends Seeder
         $admin = User::where('role', 'admin')->firstOrFail();
         $mlbb = Game::where('name', 'Mobile Legends: Bang Bang')->firstOrFail();
         $bracketService = app(BracketService::class);
-        $paymentService = app(SandboxPaymentService::class);
+        $paymentService = app(MidtransPaymentService::class);
 
         // 1. Tambahan Artikel Pengumuman MLBB, 6 Role MLBB, & 3 Sponsor Event agar bisa di-edit Admin
         $roleGuides = \App\Support\MlbbRoleGuide::all();
@@ -104,8 +105,8 @@ class DummyDataSeeder extends Seeder
             ],
             [
                 'slug' => 'cara-pembayaran-event-berbayar-sandbox',
-                'title' => 'Panduan Pembayaran Biaya Pendaftaran via Simulator Sandbox',
-                'content' => "Untuk event kategori berbayar, Kapten Tim yang telah mendaftarkan tim ke Wave akan otomatis menerima invoice ArenaPay Sandbox.\n\nPilih metode QRIS, Virtual Account (BCA/BRI/Mandiri), atau E-Wallet (GoPay/DANA), lalu lakukan simulasi settlement pada panel Simulator Payment Gateway agar pendaftaran dapat diverifikasi panitia.",
+                'title' => 'Panduan Pembayaran Biaya Pendaftaran via Midtrans Sandbox',
+                'content' => "Untuk event kategori berbayar, Kapten Tim yang telah mendaftarkan tim ke Wave akan otomatis menerima invoice Midtrans Sandbox.\n\nKlik tombol Buat Sesi Pembayaran Midtrans untuk membuka Midtrans Snap (QRIS, Virtual Account, GoPay, DANA, atau Kartu), selesaikan pembayaran, lalu cek status hingga terkonfirmasi lunas oleh panitia.",
                 'days_ago' => 3,
             ],
             [
@@ -311,7 +312,7 @@ class DummyDataSeeder extends Seeder
         if (!$completedTour->matches()->exists()) {
             // Gunakan 15 tim lengkap 5 pemain (kecualikan Geek Fam ID agar tetap murni pending untuk uji approval Admin)
             $tourTeams = Team::whereNotIn('name', ['Geek Fam ID', 'Garuda Rising MLBB'])->orderBy('id')->take(15)->get()->values();
-            $methods = ['qris', 'va_bca', 'va_bri', 'va_mandiri', 'ewallet_gopay', 'ewallet_dana'];
+            $methods = ['qris', 'bca_va', 'bri_va', 'echannel', 'gopay', 'dana'];
 
             foreach ($tourTeams as $idx => $tm) {
                 // Sebar ke Wave 1..10 (Wave 1..5 masing-masing 2 tim, Wave 6..10 masing-masing 1 tim)
@@ -327,8 +328,13 @@ class DummyDataSeeder extends Seeder
                 );
 
                 $pay = $paymentService->createInvoiceForRegistration($reg, (int) $tm->captain_id);
-                $paymentService->initializeCheckout($pay, $methods[$idx % count($methods)]);
-                $paymentService->simulateWebhook($pay->fresh(), 'paid', 'Seeded Sandbox Verification');
+                $paymentService->applyGatewayNotification($pay, [
+                    'transaction_status' => 'settlement',
+                    'status_code' => '200',
+                    'payment_type' => $methods[$idx % count($methods)],
+                    'transaction_id' => 'midtrans-seed-' . Str::lower(Str::random(10)),
+                    'settlement_time' => now()->subDays(15)->format('Y-m-d H:i:s'),
+                ], 'Seeded Midtrans Historical');
             }
 
             $bracketService->generateWaveBrackets($completedTour);
@@ -445,14 +451,14 @@ class DummyDataSeeder extends Seeder
             ]);
         }
 
-        // 5. Sampel Transaksi Sandbox Beragam Status pada Event Berbayar Terbuka (Nusantara MLBB Pro Series 2026)
+        // 5. Sampel Transaksi Midtrans Beragam Status pada Event Berbayar Terbuka (Nusantara MLBB Pro Series 2026)
         $paidOpenTour = Tournament::where('name', 'Nusantara MLBB Pro Series 2026')->first();
         if ($paidOpenTour) {
             $samplePaidStatuses = [
-                ['team_name' => 'EVOS Holy', 'wave' => 1, 'method' => null, 'outcome' => null],
-                ['team_name' => 'ONIC Esports Campus', 'wave' => 1, 'method' => 'va_bca', 'outcome' => null],
-                ['team_name' => 'Aura Fire Youth', 'wave' => 2, 'method' => 'qris', 'outcome' => 'paid'],
-                ['team_name' => 'Rebellion Zion Jr', 'wave' => 2, 'method' => 'va_mandiri', 'outcome' => 'failed'],
+                ['team_name' => 'EVOS Holy', 'wave' => 1, 'method' => null, 'tx_status' => null],
+                ['team_name' => 'ONIC Esports Campus', 'wave' => 1, 'method' => 'bca_va', 'tx_status' => 'pending'],
+                ['team_name' => 'Aura Fire Youth', 'wave' => 2, 'method' => 'qris', 'tx_status' => 'settlement'],
+                ['team_name' => 'Rebellion Zion Jr', 'wave' => 2, 'method' => 'echannel', 'tx_status' => 'deny'],
             ];
 
             foreach ($samplePaidStatuses as $row) {
@@ -471,11 +477,13 @@ class DummyDataSeeder extends Seeder
 
                 if (!$reg->payment) {
                     $pay = $paymentService->createInvoiceForRegistration($reg, (int) $tm->captain_id);
-                    if ($row['method']) {
-                        $pay = $paymentService->initializeCheckout($pay, $row['method']);
-                    }
-                    if ($row['outcome']) {
-                        $paymentService->simulateWebhook($pay, $row['outcome'], 'Seeded Sandbox Scenario');
+                    if ($row['tx_status']) {
+                        $paymentService->applyGatewayNotification($pay, [
+                            'transaction_status' => $row['tx_status'],
+                            'status_code' => $row['tx_status'] === 'settlement' ? '200' : ($row['tx_status'] === 'pending' ? '201' : '202'),
+                            'payment_type' => $row['method'],
+                            'transaction_id' => 'midtrans-sample-' . Str::lower(Str::random(8)),
+                        ], 'Seeded Midtrans Sample');
                     }
                 }
             }

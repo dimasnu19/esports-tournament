@@ -4,12 +4,13 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
-use App\Models\Team;
-use App\Services\SandboxPaymentService;
+use App\Services\MidtransPaymentService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use RuntimeException;
 
 class PaymentController extends Controller
 {
@@ -18,65 +19,102 @@ class PaymentController extends Controller
         return redirect()->route('user.tournaments.index');
     }
 
-    public function show(Payment $payment, SandboxPaymentService $paymentService): View
+    public function show(Request $request, Payment $payment, MidtransPaymentService $paymentService): View
     {
         $this->authorizeTeamAccess($payment);
 
-        $payment->load(['tournament.game', 'team.captain', 'registration']);
-        $methods = $paymentService->availableMethods();
-        $isCaptain = (int) $payment->team->captain_id === (int) Auth::id();
+        // Jika pengguna baru kembali dari halaman redirect Midtrans, sinkronkan status terbaru secara otomatis.
+        if (
+            $payment->status !== 'paid'
+            && $request->filled('order_id')
+            && $request->query('order_id') === $payment->invoice_code
+            && $paymentService->isConfigured()
+        ) {
+            try {
+                $payment = $paymentService->syncTransactionStatus($payment);
+            } catch (RuntimeException $e) {
+                // Abaikan jika transaksi belum dipilih di sisi Midtrans.
+            }
+        }
 
-        return view('landing.participant.payments.show', compact('payment', 'methods', 'isCaptain'));
+        $payment->load(['tournament.game', 'team.captain', 'registration']);
+        $isCaptain = (int) $payment->team->captain_id === (int) Auth::id();
+        $isMidtransConfigured = $paymentService->isConfigured();
+        $hasClientKey = $paymentService->hasClientKey();
+        $clientKey = $paymentService->clientKey();
+        $snapScriptUrl = $paymentService->snapScriptUrl();
+
+        return view('landing.participant.payments.show', compact(
+            'payment',
+            'isCaptain',
+            'isMidtransConfigured',
+            'hasClientKey',
+            'clientKey',
+            'snapScriptUrl'
+        ));
     }
 
-    public function checkout(Request $request, Payment $payment, SandboxPaymentService $paymentService): RedirectResponse
+    public function checkout(Request $request, Payment $payment, MidtransPaymentService $paymentService): RedirectResponse|JsonResponse
     {
         $this->authorizeCaptain($payment);
 
         if ($payment->status === 'paid') {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Invoice ini sudah lunas.',
+                    'status' => 'paid',
+                ]);
+            }
+
             return redirect()->route('user.payments.show', $payment)
                 ->with('success', 'Invoice ini sudah lunas.');
         }
 
-        $allowedMethods = implode(',', array_keys($paymentService->availableMethods()));
-        $validated = $request->validate([
-            'payment_method' => ['required', 'in:' . $allowedMethods],
-        ]);
+        try {
+            $payment = $paymentService->createSnapTransaction($payment, $request->boolean('force_new'));
+        } catch (RuntimeException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
 
-        $paymentService->initializeCheckout($payment, $validated['payment_method']);
+            return redirect()->route('user.payments.show', $payment)
+                ->with('error', $e->getMessage());
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'invoice_code' => $payment->invoice_code,
+                'snap_token' => $payment->snap_token,
+                'redirect_url' => $payment->snap_redirect_url,
+                'status' => $payment->status,
+            ]);
+        }
 
         return redirect()->route('user.payments.show', $payment)
-            ->with('success', 'Kode pembayaran Sandbox berhasil dibuat. Gunakan Panel Simulator di kanan untuk menguji pembayaran.');
+            ->with('success', 'Sesi pembayaran Midtrans Sandbox berhasil dibuat. Silakan lanjutkan pembayaran via tombol Midtrans.');
     }
 
-    public function simulate(Request $request, Payment $payment, SandboxPaymentService $paymentService): RedirectResponse
+    public function syncStatus(Payment $payment, MidtransPaymentService $paymentService): RedirectResponse
     {
         $this->authorizeCaptain($payment);
 
-        $validated = $request->validate([
-            'outcome' => ['required', 'in:paid,failed,expired,reset'],
-        ]);
-
-        if ($payment->status === 'paid' && $validated['outcome'] !== 'reset') {
+        try {
+            $payment = $paymentService->syncTransactionStatus($payment);
+        } catch (RuntimeException $e) {
             return redirect()->route('user.payments.show', $payment)
-                ->with('success', 'Tagihan sudah berstatus LUNAS (Paid).');
+                ->with('error', $e->getMessage());
         }
 
-        if (in_array($validated['outcome'], ['paid', 'failed', 'expired'], true) && empty($payment->payment_method)) {
-            $paymentService->initializeCheckout($payment, 'qris');
-        }
-
-        $paymentService->simulateWebhook($payment->fresh(), $validated['outcome'], 'Peserta Sandbox Simulator');
-
-        $message = match ($validated['outcome']) {
-            'paid' => "Simulasi BERHASIL! Invoice {$payment->invoice_code} kini berstatus PAID dan siap diverifikasi panitia.",
-            'failed' => "Simulasi GAGAL tercatat untuk {$payment->invoice_code}. Silakan pilih metode lain atau coba lagi.",
-            'expired' => "Simulasi EXPIRED tercatat untuk {$payment->invoice_code}. Klik Reset / Pilih Metode untuk membuat tagihan baru.",
-            'reset' => "Invoice {$payment->invoice_code} di-reset. Silakan pilih metode pembayaran kembali.",
+        $message = match ($payment->status) {
+            'paid' => "Pembayaran LUNAS terkonfirmasi Midtrans untuk {$payment->invoice_code}! Pendaftaran siap diverifikasi panitia.",
+            'pending' => "Status {$payment->invoice_code} di Midtrans masih PENDING. Selesaikan pembayaran terlebih dahulu.",
+            'expired' => "Transaksi {$payment->invoice_code} di Midtrans telah KEDALUWARSA. Klik Buat Sesi Pembayaran Baru untuk mengulang.",
+            'failed' => "Transaksi {$payment->invoice_code} GAGAL atau dibatalkan di Midtrans. Silakan buat sesi pembayaran baru.",
+            default => "Status terbaru {$payment->invoice_code}: {$payment->status}.",
         };
 
         return redirect()->route('user.payments.show', $payment)
-            ->with($validated['outcome'] === 'paid' || $validated['outcome'] === 'reset' ? 'success' : 'error', $message);
+            ->with(in_array($payment->status, ['paid', 'pending'], true) ? 'success' : 'error', $message);
     }
 
     protected function authorizeTeamAccess(Payment $payment): void
@@ -95,7 +133,7 @@ class PaymentController extends Controller
     protected function authorizeCaptain(Payment $payment): void
     {
         if ((int) $payment->team->captain_id !== (int) Auth::id()) {
-            abort(403, 'Hanya kapten tim yang dapat memproses pembayaran Sandbox.');
+            abort(403, 'Hanya kapten tim yang dapat memproses pembayaran Midtrans.');
         }
     }
 }
