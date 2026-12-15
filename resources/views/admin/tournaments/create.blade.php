@@ -41,7 +41,7 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label for="registration_deadline">Batas Pendaftaran <span class="text-danger">*</span></label>
                                 <input type="date" name="registration_deadline" id="registration_deadline" class="form-control @error('registration_deadline') is-invalid @enderror"
@@ -50,12 +50,22 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
-                                <label for="start_date">Tanggal Mulai Turnamen <span class="text-danger">*</span></label>
+                                <label for="start_date">Tanggal Mulai Wave <span class="text-danger">*</span></label>
                                 <input type="date" name="start_date" id="start_date" class="form-control @error('start_date') is-invalid @enderror"
                                        value="{{ old('start_date') }}" required>
                                 @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="playoff_date">Tanggal Playoff (Jeda 1 Hari)</label>
+                                <input type="date" name="playoff_date" id="playoff_date" class="form-control @error('playoff_date') is-invalid @enderror"
+                                       value="{{ old('playoff_date') }}">
+                                <small class="text-muted">Opsional, minimal H+2 dari mulai Wave (jeda 1 hari).</small>
+                                @error('playoff_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
                     </div>
@@ -75,7 +85,8 @@
                             <div class="form-group">
                                 <label for="max_teams">Maksimal Tim <span class="text-danger">*</span></label>
                                 <input type="number" name="max_teams" id="max_teams" class="form-control @error('max_teams') is-invalid @enderror"
-                                       value="{{ old('max_teams', 16) }}" min="4" required>
+                                       value="{{ old('max_teams', 100) }}" min="4" required>
+                                <small class="text-muted">Standar 10 Wave &times; 10 Tim = 100 tim.</small>
                                 @error('max_teams') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
@@ -106,7 +117,8 @@
                     </div>
 
                     <div class="alert alert-info">
-                        <i class="mdi mdi-information-outline mr-1"></i> Seluruh pendaftaran turnamen bersifat <strong>Gratis (Rp0)</strong> dengan format kompetisi <strong>Single Elimination</strong>.
+                        <i class="mdi mdi-information-outline mr-1"></i>
+                        Seluruh pendaftaran bersifat <strong>Gratis (Rp0)</strong> khusus <strong>Mobile Legends: Bang Bang (5v5)</strong> dengan skema <strong>10 Wave &times; 10 Tim (BO1)</strong> &rarr; <strong>Jeda 1 Hari</strong> &rarr; <strong>Playoff 10 Juara Wave (Playoff BO3, Semifinal &amp; Juara 3 BO5, Grand Final BO7)</strong>.
                     </div>
 
                     <button type="submit" class="btn btn-primary waves-effect waves-light">Simpan Turnamen</button>

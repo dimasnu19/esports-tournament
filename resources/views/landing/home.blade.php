@@ -3,6 +3,139 @@
 @section('title', 'Beranda Turnamen Mobile Legends | Arena E-Sports')
 
 @section('content')
+    <style>
+        /* Official Sponsor & Partner Banner Cards */
+        .sponsor-banner-card {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 224px;
+            border-radius: 20px;
+            padding: 24px;
+            color: #ffffff;
+            text-decoration: none;
+            cursor: pointer;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+        .sponsor-banner-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 90% 15%, rgba(255, 255, 255, 0.14), transparent 52%);
+            pointer-events: none;
+        }
+        .sponsor-banner-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 38px rgba(15, 23, 42, 0.24);
+            border-color: rgba(251, 188, 0, 0.65);
+            color: #ffffff;
+        }
+        .sponsor-banner-card--dana {
+            background: linear-gradient(135deg, #062858 0%, #0b5ed7 58%, #0284c7 100%);
+        }
+        .sponsor-banner-card--codashop {
+            background: linear-gradient(135deg, #1b1444 0%, #4338ca 58%, #6d28d9 100%);
+        }
+        .sponsor-banner-card--duniagames {
+            background: linear-gradient(135deg, #141722 0%, #881337 56%, #dc2626 100%);
+        }
+        .sponsor-banner-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .sponsor-ext-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .sponsor-banner-card:hover .sponsor-ext-indicator {
+            background: rgba(251, 188, 0, 0.24);
+            color: #fef08a;
+        }
+        .sponsor-banner-body {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .sponsor-banner-copy {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+        .sponsor-banner-title {
+            color: #ffffff;
+            font-size: 24px;
+            line-height: 1.15;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+        }
+        .sponsor-banner-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fde68a;
+            line-height: 1.35;
+            transition: color 0.25s ease, transform 0.25s ease;
+        }
+        .sponsor-banner-card:hover .sponsor-banner-cta {
+            color: #ffffff;
+            transform: translateX(4px);
+        }
+        .sponsor-banner-visual {
+            flex: 0 0 92px;
+            width: 92px;
+            height: 92px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            transition: transform 0.28s ease, background-color 0.28s ease;
+        }
+        .sponsor-banner-card:hover .sponsor-banner-visual {
+            transform: scale(1.06);
+            background: rgba(255, 255, 255, 0.18);
+        }
+        @media (max-width: 575px) {
+            .sponsor-banner-card {
+                padding: 20px;
+                min-height: 196px;
+            }
+            .sponsor-banner-title {
+                font-size: 21px;
+            }
+            .sponsor-banner-visual {
+                flex: 0 0 76px;
+                width: 76px;
+                height: 76px;
+            }
+        }
+    </style>
+
     <!-- Hero Section Start -->
     <section class="hero-section fix hero-style1 bg-cover"
         style="background-image: url({{ asset('assets/landing/img/home-1/element/hero-bg1.jpg') }});">

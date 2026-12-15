@@ -36,8 +36,16 @@
                         <td>{{ $tournament->registration_deadline->format('d M Y') }}</td>
                     </tr>
                     <tr>
-                        <th>Tanggal Mulai</th>
+                        <th>Tanggal Mulai Wave</th>
                         <td>{{ $tournament->start_date->format('d M Y') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tanggal Playoff (Jeda 1 Hari)</th>
+                        <td>{{ $tournament->playoff_date ? $tournament->playoff_date->format('d M Y') : 'Otomatis H+2 dari jadwal Wave' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Format Kompetisi</th>
+                        <td>10 Wave (10 Tim/Wave &bull; BO1) &rarr; Playoff (BO3 / SF BO5 / Final BO7)</td>
                     </tr>
                     <tr>
                         <th>Kuota Tim</th>
@@ -60,6 +68,19 @@
                         </td>
                     </tr>
                 </table>
+
+                <hr>
+                <h6>Distribusi Tim Approved per Wave (10 Wave &times; 10 Tim):</h6>
+                <div class="d-flex flex-wrap">
+                    @for ($w = 1; $w <= 10; $w++)
+                        @php
+                            $wCount = $tournament->registrations->where('status', 'approved')->where('wave_number', $w)->count();
+                        @endphp
+                        <span class="badge badge-{{ $wCount >= 10 ? 'primary' : ($wCount > 0 ? 'soft-info' : 'light') }} mr-1 mb-1 p-2">
+                            Wave {{ $w }}: {{ $wCount }}/10
+                        </span>
+                    @endfor
+                </div>
 
                 @if ($tournament->description)
                     <hr>
@@ -85,6 +106,7 @@
                             <tr>
                                 <th>Nama Tim</th>
                                 <th>Kapten</th>
+                                <th>Wave</th>
                                 <th>Anggota Aktif</th>
                                 <th>Status</th>
                             </tr>
@@ -94,12 +116,19 @@
                                 <tr>
                                     <td class="font-weight-semibold">{{ $reg->team->name }}</td>
                                     <td>{{ $reg->team->captain->name }}</td>
+                                    <td>
+                                        @if ($reg->wave_number)
+                                            <span class="badge badge-soft-info">Wave {{ $reg->wave_number }}</span>
+                                        @else
+                                            <span class="text-muted">Auto</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $reg->team->acceptedMembers->count() }} / {{ $tournament->game->team_size }}</td>
                                     <td><span class="badge badge-soft-primary text-uppercase">{{ $reg->status }}</span></td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted py-3">Belum ada tim yang mendaftar.</td>
+                                    <td colspan="5" class="text-center text-muted py-3">Belum ada tim yang mendaftar.</td>
                                 </tr>
                             @endforelse
                         </tbody>

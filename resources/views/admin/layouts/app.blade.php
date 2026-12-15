@@ -15,7 +15,7 @@
                     <a href="{{ auth()->check() && auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="logo">
                         <i class="mdi mdi-trophy-variant"></i>
                         <span>
-                            ADMIN
+                            {{ auth()->check() && auth()->user()->role === 'admin' ? 'ADMIN' : 'PESERTA' }}
                         </span>
                     </a>
 

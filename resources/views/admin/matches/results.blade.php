@@ -9,7 +9,7 @@
             <h4 class="mb-0 font-size-18">Input Skor &amp; Hasil Pertandingan</h4>
             <div class="page-title-right">
                 <form method="GET" action="{{ route('admin.matches.results') }}" class="form-inline">
-                    <select name="tournament_id" class="form-control form-control-sm" onchange="this.form.submit()">
+                    <select name="tournament_id" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
                         @forelse ($tournaments as $t)
                             <option value="{{ $t->id }}" {{ $selectedTournament && $selectedTournament->id === $t->id ? 'selected' : '' }}>
                                 {{ $t->name }} ({{ strtoupper($t->status) }})
@@ -17,6 +17,11 @@
                         @empty
                             <option value="">Belum ada turnamen</option>
                         @endforelse
+                    </select>
+                    <select name="stage" class="form-control form-control-sm" onchange="this.form.submit()">
+                        <option value="">Semua Fase</option>
+                        <option value="wave" {{ ($stageFilter ?? '') === 'wave' ? 'selected' : '' }}>Babak 10 Wave (BO1)</option>
+                        <option value="playoff" {{ ($stageFilter ?? '') === 'playoff' ? 'selected' : '' }}>Babak Playoff (BO3/BO5/BO7)</option>
                     </select>
                 </form>
             </div>
@@ -81,6 +86,15 @@
                             @forelse ($matches as $match)
                                 <tr>
                                     <td>
+                                        @if ($match->stage === 'wave')
+                                            <span class="badge badge-info mb-1">Wave {{ $match->wave_number }}</span>
+                                        @else
+                                            <span class="badge badge-primary mb-1">Playoff</span>
+                                        @endif
+                                        @if ($match->best_of)
+                                            <span class="badge badge-dark mb-1">BO{{ $match->best_of }}</span>
+                                        @endif
+                                        <br>
                                         <strong>Ronde {{ $match->round }} - Match #{{ $match->match_number }}</strong>
                                         <br>
                                         <small class="text-muted text-uppercase">{{ str_replace('_', ' ', $match->match_type) }}</small>
@@ -105,16 +119,22 @@
                                     </td>
                                     <td>
                                         @if ($match->team1_id && $match->team2_id && !in_array($match->status, ['bye', 'walkover'], true))
+                                            @php
+                                                $winTarget = $match->best_of ? (int) ceil(((int) $match->best_of) / 2) : null;
+                                            @endphp
                                             <form action="{{ route('admin.matches.score', $match) }}" method="POST" class="form-inline">
                                                 @csrf
                                                 @method('PATCH')
-                                                <input type="number" name="score1" min="0" class="form-control form-control-sm mr-1" style="width: 70px;"
+                                                <input type="number" name="score1" min="0" @if($winTarget) max="{{ $winTarget }}" @endif class="form-control form-control-sm mr-1" style="width: 68px;"
                                                        value="{{ $match->score1 }}" placeholder="Skor 1" required>
                                                 <span class="mx-1">-</span>
-                                                <input type="number" name="score2" min="0" class="form-control form-control-sm mx-1" style="width: 70px;"
+                                                <input type="number" name="score2" min="0" @if($winTarget) max="{{ $winTarget }}" @endif class="form-control form-control-sm mx-1" style="width: 68px;"
                                                        value="{{ $match->score2 }}" placeholder="Skor 2" required>
-                                                <button type="submit" class="btn btn-sm btn-success ml-2">Simpan Skor</button>
+                                                <button type="submit" class="btn btn-sm btn-success ml-1">Simpan</button>
                                             </form>
+                                            @if ($winTarget)
+                                                <small class="text-muted d-block mt-1">Target BO{{ $match->best_of }}: Pemenang wajib skor <strong>{{ $winTarget }}</strong></small>
+                                            @endif
                                         @elseif ($match->status === 'bye')
                                             <span class="text-muted small">Otomatis Lolos (Bye)</span>
                                         @elseif ($match->status === 'walkover')

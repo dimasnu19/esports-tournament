@@ -9,7 +9,7 @@
             <h4 class="mb-0 font-size-18">Pengaturan Jadwal Pertandingan</h4>
             <div class="page-title-right">
                 <form method="GET" action="{{ route('admin.matches.index') }}" class="form-inline">
-                    <select name="tournament_id" class="form-control form-control-sm" onchange="this.form.submit()">
+                    <select name="tournament_id" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
                         @forelse ($tournaments as $t)
                             <option value="{{ $t->id }}" {{ $selectedTournament && $selectedTournament->id === $t->id ? 'selected' : '' }}>
                                 {{ $t->name }} ({{ strtoupper($t->status) }})
@@ -17,6 +17,11 @@
                         @empty
                             <option value="">Belum ada turnamen</option>
                         @endforelse
+                    </select>
+                    <select name="stage" class="form-control form-control-sm" onchange="this.form.submit()">
+                        <option value="">Semua Fase</option>
+                        <option value="wave" {{ ($stageFilter ?? '') === 'wave' ? 'selected' : '' }}>Babak 10 Wave (BO1)</option>
+                        <option value="playoff" {{ ($stageFilter ?? '') === 'playoff' ? 'selected' : '' }}>Babak Playoff (BO3/BO5/BO7)</option>
                     </select>
                 </form>
             </div>
@@ -37,6 +42,11 @@
                     </div>
                 @endif
 
+                    <div class="alert alert-info py-2 mb-3 small">
+                        <i class="mdi mdi-information-outline mr-1"></i>
+                        <strong>Aturan Jeda 1 Hari:</strong> Jadwal pertandingan Babak Playoff wajib minimal <strong>H+2 (jeda 1 hari penuh)</strong> setelah tanggal pertandingan terakhir di Babak 10 Wave.
+                    </div>
+
                 <div class="table-responsive">
                     <table class="table table-centered table-striped mb-0">
                         <thead class="thead-light">
@@ -53,6 +63,15 @@
                             @forelse ($matches as $match)
                                 <tr>
                                     <td>
+                                        @if ($match->stage === 'wave')
+                                            <span class="badge badge-info mb-1">Wave {{ $match->wave_number }}</span>
+                                        @else
+                                            <span class="badge badge-primary mb-1">Playoff</span>
+                                        @endif
+                                        @if ($match->best_of)
+                                            <span class="badge badge-dark mb-1">BO{{ $match->best_of }}</span>
+                                        @endif
+                                        <br>
                                         <strong>Ronde {{ $match->round }} - Match #{{ $match->match_number }}</strong>
                                         <br>
                                         <small class="text-muted text-uppercase">{{ str_replace('_', ' ', $match->match_type) }}</small>

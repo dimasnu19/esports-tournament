@@ -52,12 +52,40 @@ class RegistrationController extends Controller
             return back()->with('error', "Kuota maksimal tim ({$tournament->max_teams}) untuk turnamen ini sudah penuh.");
         }
 
+        $requestedWave = $request->input('wave_number') ?: $registration->wave_number;
+        $assignedWave = null;
+
+        if ($requestedWave) {
+            $waveNum = (int) $requestedWave;
+            if ($waveNum < 1 || $waveNum > 10) {
+                return back()->with('error', 'Nomor Wave harus berada di antara Wave 1 sampai Wave 10.');
+            }
+            $waveCount = $tournament->approvedRegistrations()
+                ->where('wave_number', $waveNum)
+                ->count();
+            if ($waveCount >= 10) {
+                return back()->with('error', "Wave {$waveNum} sudah penuh (maksimal 10 tim per Wave).");
+            }
+            $assignedWave = $waveNum;
+        } else {
+            for ($w = 1; $w <= 10; $w++) {
+                $count = $tournament->approvedRegistrations()->where('wave_number', $w)->count();
+                if ($count < 10) {
+                    $assignedWave = $w;
+                    break;
+                }
+            }
+        }
+
         $registration->update([
             'status' => 'approved',
+            'wave_number' => $assignedWave,
             'admin_note' => $request->input('admin_note') ?: 'Pendaftaran disetujui panitia.',
         ]);
 
-        return back()->with('success', "Tim {$registration->team->name} berhasil disetujui (Approved).");
+        $waveMsg = $assignedWave ? " ke Wave {$assignedWave}" : '';
+
+        return back()->with('success', "Tim {$registration->team->name} berhasil disetujui (Approved){$waveMsg}.");
     }
 
     public function reject(Request $request, Registration $registration): RedirectResponse

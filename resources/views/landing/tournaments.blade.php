@@ -133,7 +133,7 @@
                             $approvedCount = $tour->approved_teams_count ?? 0;
                             $maxTeams = $tour->max_teams ?: 100;
                             $registerUrl = auth()->check()
-                                ? (Route::has('user.tournaments') ? route('user.tournaments') : route('dashboard'))
+                                ? (Route::has('user.tournaments.index') ? route('user.tournaments.index') : route('dashboard'))
                                 : route('login');
                         @endphp
                         <div class="col-sm-6 col-lg-4">

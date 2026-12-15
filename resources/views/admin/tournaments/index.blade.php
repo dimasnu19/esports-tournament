@@ -53,16 +53,21 @@
                                             {{ $tournament->name }}
                                         </a>
                                         <br>
-                                        <small class="text-muted">Biaya: Gratis (Rp0)</small>
+                                        <small class="text-muted">
+                                            {{ $tournament->prize_info ?: 'Biaya: Gratis (Rp0)' }}
+                                        </small>
                                     </td>
                                     <td>{{ $tournament->game->name }}</td>
                                     <td>
-                                        <div>Mulai: {{ $tournament->start_date->format('d M Y') }}</div>
+                                        <div>Wave: {{ $tournament->start_date->format('d M Y') }}</div>
+                                        @if ($tournament->playoff_date)
+                                            <small class="text-primary d-block">Playoff: {{ $tournament->playoff_date->format('d M Y') }}</small>
+                                        @endif
                                         <small class="text-muted">Tutup Daftar: {{ $tournament->registration_deadline->format('d M Y') }}</small>
                                     </td>
                                     <td>
                                         <span class="font-weight-semibold">{{ $tournament->approved_registrations_count }}</span> / {{ $tournament->max_teams }}
-                                        <br><small class="text-muted">Min: {{ $tournament->min_teams }}</small>
+                                        <br><small class="text-muted">10 Wave &times; 10 Tim</small>
                                     </td>
                                     <td>
                                         <form action="{{ route('admin.tournaments.status', $tournament) }}" method="POST" class="d-inline">

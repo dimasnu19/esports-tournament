@@ -16,6 +16,7 @@ class Tournament extends Model
         'name',
         'description',
         'start_date',
+        'playoff_date',
         'registration_deadline',
         'min_teams',
         'max_teams',
@@ -28,6 +29,7 @@ class Tournament extends Model
     {
         return [
             'start_date' => 'date',
+            'playoff_date' => 'date',
             'registration_deadline' => 'date',
             'min_teams' => 'integer',
             'max_teams' => 'integer',

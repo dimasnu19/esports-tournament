@@ -13,9 +13,17 @@ class Registration extends Model
     protected $fillable = [
         'tournament_id',
         'team_id',
+        'wave_number',
         'status',
         'admin_note',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'wave_number' => 'integer',
+        ];
+    }
 
     public function tournament(): BelongsTo
     {

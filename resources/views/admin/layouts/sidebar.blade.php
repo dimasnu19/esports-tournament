@@ -78,38 +78,45 @@
                 @else
                     <li class="menu-title">Menu Peserta</li>
 
-                    <li>
+                    <li class="{{ request()->routeIs('user.dashboard') ? 'mm-active' : '' }}">
                         <a href="{{ Route::has('user.dashboard') ? route('user.dashboard') : route('dashboard') }}" class="waves-effect">
                             <i class="feather-airplay"></i>
                             <span>Dashboard</span>
                         </a>
                     </li>
 
-                    <li>
+                    <li class="{{ request()->routeIs('user.profile.*') ? 'mm-active' : '' }}">
                         <a href="{{ Route::has('user.profile.edit') ? route('user.profile.edit') : '#' }}" class="waves-effect">
                             <i class="feather-user"></i>
                             <span>Profil Saya</span>
                         </a>
                     </li>
 
-                    <li>
+                    <li class="{{ request()->routeIs('user.teams.*') ? 'mm-active' : '' }}">
                         <a href="{{ Route::has('user.teams.index') ? route('user.teams.index') : '#' }}" class="waves-effect">
                             <i class="feather-users"></i>
                             <span>Tim Saya</span>
                         </a>
                     </li>
 
-                    <li>
+                    <li class="{{ request()->routeIs('user.tournaments.*') ? 'mm-active' : '' }}">
                         <a href="{{ Route::has('user.tournaments.index') ? route('user.tournaments.index') : '#' }}" class="waves-effect">
                             <i class="mdi mdi-trophy-outline"></i>
                             <span>Daftar Turnamen</span>
                         </a>
                     </li>
 
-                    <li>
+                    <li class="{{ request()->routeIs('user.registrations.*') ? 'mm-active' : '' }}">
                         <a href="{{ Route::has('user.registrations.index') ? route('user.registrations.index') : '#' }}" class="waves-effect">
                             <i class="feather-clipboard"></i>
                             <span>Status Pendaftaran</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('history') }}" class="waves-effect">
+                            <i class="feather-award"></i>
+                            <span>Riwayat Event &amp; Title</span>
                         </a>
                     </li>
                 @endif

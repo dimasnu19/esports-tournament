@@ -24,10 +24,12 @@ class BracketController extends Controller
             $tournament->load('game');
         }
 
+        $waveGroups = collect();
         $regularRounds = collect();
         $finalMatch = null;
         $thirdPlaceMatch = null;
         $approvedCount = 0;
+        $waveWinnersCount = 0;
 
         if ($tournament) {
             $approvedCount = $tournament->approvedRegistrations()->count();
@@ -38,14 +40,25 @@ class BracketController extends Controller
                 ->orderBy('match_number')
                 ->get();
 
-            $finalMatch = $matches->firstWhere('match_type', 'final');
-            $thirdPlaceMatch = $matches->firstWhere('match_type', 'third_place');
-            $regularRounds = $matches->where('match_type', 'regular')->groupBy('round');
+            $waveMatches = $matches->where('stage', 'wave');
+            $playoffMatches = $matches->where('stage', '!=', 'wave');
+
+            $waveGroups = $waveMatches->groupBy('wave_number')->sortKeys();
+            $waveWinnersCount = $waveMatches
+                ->where('match_type', 'final')
+                ->whereNotNull('winner_id')
+                ->count();
+
+            $finalMatch = $playoffMatches->firstWhere('match_type', 'final');
+            $thirdPlaceMatch = $playoffMatches->firstWhere('match_type', 'third_place');
+            $regularRounds = $playoffMatches->where('match_type', 'regular')->groupBy('round');
         }
 
         return view('admin.brackets.show', compact(
             'tournaments',
             'tournament',
+            'waveGroups',
+            'waveWinnersCount',
             'regularRounds',
             'finalMatch',
             'thirdPlaceMatch',
@@ -60,6 +73,32 @@ class BracketController extends Controller
 
             return redirect()->route('admin.brackets.show', $tournament)
                 ->with('success', 'Bracket Single Elimination berhasil di-generate.');
+        } catch (Throwable $e) {
+            return redirect()->route('admin.brackets.show', $tournament)
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function generateWaves(Tournament $tournament, BracketService $bracketService): RedirectResponse
+    {
+        try {
+            $activeWaves = $bracketService->generateWaveBrackets($tournament);
+
+            return redirect()->route('admin.brackets.show', $tournament)
+                ->with('success', "Bracket kualifikasi untuk {$activeWaves} Wave (skema BO1) berhasil di-generate.");
+        } catch (Throwable $e) {
+            return redirect()->route('admin.brackets.show', $tournament)
+                ->with('error', $e->getMessage());
+        }
+    }
+
+    public function generatePlayoff(Tournament $tournament, BracketService $bracketService): RedirectResponse
+    {
+        try {
+            $qualifiersCount = $bracketService->generatePlayoffBracket($tournament);
+
+            return redirect()->route('admin.brackets.show', $tournament)
+                ->with('success', "Bracket Playoff ({$qualifiersCount} pemenang Wave &bull; Playoff BO3, Semifinal BO5, Final BO7) berhasil di-generate.");
         } catch (Throwable $e) {
             return redirect()->route('admin.brackets.show', $tournament)
                 ->with('error', $e->getMessage());

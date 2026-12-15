@@ -16,6 +16,11 @@ use App\Http\Controllers\Landing\LeaderboardController;
 use App\Http\Controllers\Landing\ResultController;
 use App\Http\Controllers\Landing\ScheduleController;
 use App\Http\Controllers\Landing\TournamentController;
+use App\Http\Controllers\User\DashboardController as UserDashboardController;
+use App\Http\Controllers\User\ProfileController as UserProfileController;
+use App\Http\Controllers\User\RegistrationController as UserRegistrationController;
+use App\Http\Controllers\User\TeamController as UserTeamController;
+use App\Http\Controllers\User\TournamentController as UserTournamentController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Publik (Landing Page)
@@ -49,13 +54,32 @@ Route::middleware(['auth', 'check.blacklist'])->group(function () {
             return redirect()->route('admin.dashboard');
         }
 
-        if (Route::has('user.dashboard')) {
-            return redirect()->route('user.dashboard');
-        }
-
-        return redirect()->route('history');
+        return redirect()->route('user.dashboard');
     })->name('dashboard');
 });
+
+// Panel Peserta (Role: user)
+Route::middleware(['auth', 'check.blacklist', 'role:user'])
+    ->prefix('peserta')
+    ->name('user.')
+    ->group(function () {
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [UserProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profil', [UserProfileController::class, 'update'])->name('profile.update');
+
+        Route::get('/tim', [UserTeamController::class, 'index'])->name('teams.index');
+        Route::get('/tim/buat', [UserTeamController::class, 'create'])->name('teams.create');
+        Route::post('/tim', [UserTeamController::class, 'store'])->name('teams.store');
+        Route::get('/tim/{team}', [UserTeamController::class, 'show'])->name('teams.show');
+        Route::post('/tim/{team}/invite', [UserTeamController::class, 'inviteMember'])->name('teams.invite');
+        Route::patch('/undangan/{member}/respond', [UserTeamController::class, 'respondInvitation'])->name('teams.respond');
+        Route::delete('/tim/{team}/anggota/{member}', [UserTeamController::class, 'removeMember'])->name('teams.remove-member');
+        Route::delete('/tim/{team}', [UserTeamController::class, 'destroy'])->name('teams.destroy');
+
+        Route::get('/turnamen', [UserTournamentController::class, 'index'])->name('tournaments.index');
+        Route::get('/pendaftaran', [UserRegistrationController::class, 'index'])->name('registrations.index');
+        Route::post('/turnamen/{tournament}/daftar', [UserRegistrationController::class, 'store'])->name('registrations.store');
+    });
 
 // Panel Admin / Panitia
 Route::middleware(['auth', 'check.blacklist', 'role:admin'])
@@ -105,6 +129,10 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
         Route::get('/admin/brackets/{tournament?}', [AdminBracketController::class, 'show'])->name('brackets.show');
         Route::post('/admin/brackets/{tournament}/generate', [AdminBracketController::class, 'generate'])
             ->name('brackets.generate');
+        Route::post('/admin/brackets/{tournament}/generate-waves', [AdminBracketController::class, 'generateWaves'])
+            ->name('brackets.generate-waves');
+        Route::post('/admin/brackets/{tournament}/generate-playoff', [AdminBracketController::class, 'generatePlayoff'])
+            ->name('brackets.generate-playoff');
         Route::patch('/admin/brackets/{tournament}/publish', [AdminBracketController::class, 'togglePublish'])
             ->name('brackets.publish');
 

@@ -42,7 +42,7 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
                                 <label for="registration_deadline">Batas Pendaftaran <span class="text-danger">*</span></label>
                                 <input type="date" name="registration_deadline" id="registration_deadline" class="form-control @error('registration_deadline') is-invalid @enderror"
@@ -51,12 +51,21 @@
                             </div>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <div class="form-group">
-                                <label for="start_date">Tanggal Mulai <span class="text-danger">*</span></label>
+                                <label for="start_date">Tanggal Mulai Wave <span class="text-danger">*</span></label>
                                 <input type="date" name="start_date" id="start_date" class="form-control @error('start_date') is-invalid @enderror"
                                        value="{{ old('start_date', $tournament->start_date->format('Y-m-d')) }}" required>
                                 @error('start_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="playoff_date">Tanggal Playoff (Jeda 1 Hari)</label>
+                                <input type="date" name="playoff_date" id="playoff_date" class="form-control @error('playoff_date') is-invalid @enderror"
+                                       value="{{ old('playoff_date', $tournament->playoff_date?->format('Y-m-d')) }}">
+                                @error('playoff_date') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
                         </div>
                     </div>

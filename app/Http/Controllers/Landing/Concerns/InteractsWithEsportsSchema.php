@@ -68,7 +68,10 @@ trait InteractsWithEsportsSchema
         if ($isWave) {
             $waveNum = (int) ($match->wave_number ?? 1);
             $phase = 'wave';
-            $stageLabel = "Wave {$waveNum} (Kualifikasi)";
+            $waveSubLabel = $matchType === 'final'
+                ? 'Final Tiket Playoff'
+                : ($maxPlayoffRound !== null ? $this->resolveMlbbRoundName($round, $maxPlayoffRound) : "Ronde {$round}");
+            $stageLabel = "Wave {$waveNum} • {$waveSubLabel}";
             $boNumber = 1;
         } elseif ($matchType === 'final') {
             $phase = 'final';
@@ -84,11 +87,13 @@ trait InteractsWithEsportsSchema
 
             if ($isSemifinal) {
                 $phase = 'semifinal';
-                $stageLabel = 'Semifinal Playoff';
+                $stageLabel = 'Semifinal';
                 $boNumber = 5;
             } else {
                 $phase = 'playoff';
-                $stageLabel = "Playoff Ronde {$round}";
+                $stageLabel = $maxPlayoffRound !== null
+                    ? $this->resolveMlbbRoundName($round, $maxPlayoffRound)
+                    : "Playoff Ronde {$round}";
                 $boNumber = 3;
             }
         }
@@ -106,6 +111,25 @@ trait InteractsWithEsportsSchema
             'bo_label' => "Best of {$boNumber} (BO{$boNumber})",
             'win_target' => $winTarget,
         ];
+    }
+
+    /**
+     * Penamaan ronde turnamen ala Mobile Legends (Play-In, Quarterfinal, Semifinal, Grand Final).
+     */
+    protected function resolveMlbbRoundName(int $round, int $totalRounds): string
+    {
+        if ($round >= $totalRounds) {
+            return 'Grand Final';
+        }
+
+        $diff = $totalRounds - $round;
+
+        return match ($diff) {
+            1 => 'Semifinal',
+            2 => 'Quarterfinal (8 Besar)',
+            3 => 'Play-In (16 Besar)',
+            default => "Eliminasi R{$round}",
+        };
     }
 
     /**

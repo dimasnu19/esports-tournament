@@ -14,6 +14,9 @@ class TournamentMatch extends Model
 
     protected $fillable = [
         'tournament_id',
+        'stage',
+        'wave_number',
+        'best_of',
         'round',
         'match_number',
         'match_type',
@@ -32,6 +35,8 @@ class TournamentMatch extends Model
     protected function casts(): array
     {
         return [
+            'wave_number' => 'integer',
+            'best_of' => 'integer',
             'round' => 'integer',
             'match_number' => 'integer',
             'score1' => 'integer',

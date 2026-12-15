@@ -3,7 +3,264 @@
 @section('title', ($tournament->name ?? 'Detail Event Mobile Legends') . ' | Arena E-Sports')
 
 @section('content')
+    <style>
+        /* Visual Pohon Bracket Turnamen MLBB (Pure CSS Flexbox Connector Tree) */
+        .mlbb-arena-wrap {
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #111827 100%);
+            border-radius: 14px;
+            padding: 20px;
+            color: #f8fafc;
+            overflow-x: auto;
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.35);
+        }
+        .mlbb-tree {
+            display: flex;
+            align-items: stretch;
+            min-width: max-content;
+            padding-bottom: 6px;
+        }
+        .mlbb-col {
+            display: flex;
+            flex-direction: column;
+            width: 244px;
+            margin-right: 42px;
+            flex-shrink: 0;
+        }
+        .mlbb-col--champion {
+            width: 216px;
+            margin-right: 0;
+        }
+        .mlbb-col-head {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+            text-align: center;
+            min-height: 54px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .mlbb-col-head-title {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: #fbbf24;
+            line-height: 1.2;
+        }
+        .mlbb-col-head-sub {
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+        .mlbb-col-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+        .mlbb-pair {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            position: relative;
+        }
+        .mlbb-slot {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 8px 0;
+        }
+        .mlbb-slot.has-in::before {
+            content: "";
+            position: absolute;
+            left: -21px;
+            top: 50%;
+            width: 21px;
+            border-top: 2px solid rgba(245, 158, 11, 0.75);
+        }
+        .mlbb-slot--top::after {
+            content: "";
+            position: absolute;
+            right: -21px;
+            top: 50%;
+            bottom: 0;
+            width: 21px;
+            border-top: 2px solid rgba(245, 158, 11, 0.75);
+            border-right: 2px solid rgba(245, 158, 11, 0.75);
+            border-top-right-radius: 6px;
+        }
+        .mlbb-slot--bottom::after {
+            content: "";
+            position: absolute;
+            right: -21px;
+            top: 0;
+            bottom: 50%;
+            width: 21px;
+            border-bottom: 2px solid rgba(245, 158, 11, 0.75);
+            border-right: 2px solid rgba(245, 158, 11, 0.75);
+            border-bottom-right-radius: 6px;
+        }
+        .mlbb-slot--final::after {
+            content: "";
+            position: absolute;
+            right: -21px;
+            top: 50%;
+            width: 21px;
+            border-top: 2px solid #fbbf24;
+        }
+        .mlbb-card {
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transition: border-color 0.2s ease;
+        }
+        .mlbb-card:hover {
+            border-color: #fbbf24;
+        }
+        .mlbb-card--bye {
+            border-style: dashed;
+            border-color: rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.72);
+        }
+        .mlbb-card--grandfinal {
+            border-color: rgba(251, 191, 36, 0.78);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.18);
+        }
+        .mlbb-card-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 10px;
+            background: rgba(15, 23, 42, 0.78);
+            font-size: 11px;
+            color: #94a3b8;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .mlbb-bo-pill {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .mlbb-team-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 7px 10px;
+            font-size: 12.5px;
+            color: #e2e8f0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+        }
+        .mlbb-team-row:last-child {
+            border-bottom: none;
+        }
+        .mlbb-team-row.is-winner {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.04) 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border-left: 3px solid #10b981;
+        }
+        .mlbb-team-row.is-loser {
+            opacity: 0.58;
+        }
+        .mlbb-team-info {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            flex: 1;
+        }
+        .mlbb-team-tag {
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            background: #334155;
+            color: #fbbf24;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .mlbb-team-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mlbb-team-score {
+            min-width: 24px;
+            height: 22px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #f8fafc;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            margin-left: 8px;
+        }
+        .mlbb-team-row.is-winner .mlbb-team-score {
+            background: #10b981;
+            color: #052e16;
+        }
+        .mlbb-card-foot {
+            padding: 4px 10px;
+            background: rgba(15, 23, 42, 0.48);
+            font-size: 10.5px;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .mlbb-champion-box {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(15, 23, 42, 0.92) 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+            box-shadow: 0 0 24px rgba(245, 158, 11, 0.22);
+        }
+        .mlbb-third-wrap {
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.25);
+            display: flex;
+            justify-content: flex-end;
+        }
+        .mlbb-third-box {
+            width: 276px;
+        }
+    </style>
+
     @php
+        $resolveWaveRoundTitle = function (int $round, int $totalRounds): string {
+            if ($round >= $totalRounds) {
+                return 'Final Wave (Tiket Playoff)';
+            }
+            $diff = $totalRounds - $round;
+            return match ($diff) {
+                1 => 'Semifinal',
+                2 => 'Quarterfinal (8 Besar)',
+                3 => 'Play-In (16 Besar)',
+                default => 'Eliminasi R' . $round,
+            };
+        };
         $statusLabels = [
             'open' => 'Open Registration',
             'closed' => 'Pendaftaran Ditutup',
@@ -26,7 +283,7 @@
         $approvedCount = $approvedRegistrations->count();
         $maxTeams = $tournament->max_teams ?: 100;
         $registerUrl = auth()->check()
-            ? (Route::has('user.tournaments') ? route('user.tournaments') : route('dashboard'))
+            ? (Route::has('user.tournaments.index') ? route('user.tournaments.index') : route('dashboard'))
             : route('login');
         $wavesList = isset($waves) && $waves->count() > 0
             ? $waves
@@ -279,19 +536,125 @@
                                         @endif
 
                                         @if ($thisWaveMatches->count() > 0)
+                                            @php
+                                                $waveRounds = $thisWaveMatches->sortBy('match_number')->groupBy('round')->sortKeys();
+                                                $maxWaveRound = (int) $waveRounds->keys()->max();
+                                                $waveRoundKeys = $waveRounds->keys()->values();
+                                                $waveFinalMatch = $thisWaveMatches->firstWhere('match_type', 'final') ?? $thisWaveMatches->sortByDesc('round')->first();
+                                            @endphp
                                             <div class="mt-3 pt-3 border-top">
-                                                <span class="fs-13 fw-semibold text-black d-block mb-2">
-                                                    Pertandingan {{ $wave->label }} (Best of 1):
-                                                </span>
-                                                <div class="row g-2">
-                                                    @foreach ($thisWaveMatches as $wm)
-                                                        <div class="col-md-6">
-                                                            <div class="bg-white border rounded-3 p-2 fs-13 d-flex justify-content-between align-items-center">
-                                                                <span>{{ $wm->team1->name ?? 'TBD' }} vs {{ $wm->team2->name ?? 'BYE' }}</span>
-                                                                <span class="fw-bold theme-clr">{{ $wm->score1 ?? '-' }} : {{ $wm->score2 ?? '-' }}</span>
+                                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                                    <span class="fs-13 fw-semibold text-black">
+                                                        Pohon Bracket {{ $wave->label }} (Single Elimination &bull; Best of 1):
+                                                    </span>
+                                                    <span class="fs-12 text-clr">Geser horizontal untuk melihat alur penuh &rarr;</span>
+                                                </div>
+                                                <div class="mlbb-arena-wrap">
+                                                    <div class="mlbb-tree">
+                                                        @foreach ($waveRoundKeys as $rIdx => $roundNum)
+                                                            @php
+                                                                $rMatches = $waveRounds->get($roundNum)->sortBy('match_number')->values();
+                                                                $hasPrev = $rIdx > 0;
+                                                                $hasNext = $rIdx < ($waveRoundKeys->count() - 1);
+                                                                $rTitle = $resolveWaveRoundTitle((int) $roundNum, $maxWaveRound);
+                                                            @endphp
+                                                            <div class="mlbb-col">
+                                                                <div class="mlbb-col-head">
+                                                                    <div class="mlbb-col-head-title">{{ $rTitle }}</div>
+                                                                    <div class="mlbb-col-head-sub">{{ $wave->label }} &bull; Best of 1 (BO1)</div>
+                                                                </div>
+                                                                <div class="mlbb-col-body">
+                                                                    @if ($hasNext && $rMatches->count() >= 2)
+                                                                        @foreach ($rMatches->chunk(2) as $pair)
+                                                                            @php $pairItems = $pair->values(); @endphp
+                                                                            <div class="mlbb-pair">
+                                                                                @foreach ($pairItems as $pIdx => $wm)
+                                                                                    @php
+                                                                                        $slotConn = $pIdx === 0 ? 'mlbb-slot--top' : 'mlbb-slot--bottom';
+                                                                                        $t1Win = $wm->winner_id && (int) $wm->winner_id === (int) $wm->team1_id;
+                                                                                        $t2Win = $wm->winner_id && (int) $wm->winner_id === (int) $wm->team2_id;
+                                                                                        $t1Name = $wm->team1->name ?? 'TBD';
+                                                                                        $t2Name = $wm->team2->name ?? ($wm->status === 'bye' ? 'DIRECT SEED (BYE)' : 'TBD');
+                                                                                    @endphp
+                                                                                    <div class="mlbb-slot {{ $hasPrev ? 'has-in' : '' }} {{ $slotConn }}">
+                                                                                        <div class="mlbb-card {{ $wm->status === 'bye' ? 'mlbb-card--bye' : '' }}">
+                                                                                            <div class="mlbb-card-meta">
+                                                                                                <span>W{{ $wave->wave_number }} &bull; M#{{ $wm->match_number }}</span>
+                                                                                                <span class="mlbb-bo-pill">BO1</span>
+                                                                                            </div>
+                                                                                            <div class="mlbb-team-row {{ $t1Win ? 'is-winner' : ($t2Win ? 'is-loser' : '') }}">
+                                                                                                <div class="mlbb-team-info">
+                                                                                                    <span class="mlbb-team-tag">{{ strtoupper(substr($t1Name, 0, 2)) }}</span>
+                                                                                                    <span class="mlbb-team-name">{{ $t1Name }}</span>
+                                                                                                </div>
+                                                                                                <span class="mlbb-team-score">{{ $wm->status === 'bye' && $t1Win ? 'SEED' : ($wm->score1 ?? '-') }}</span>
+                                                                                            </div>
+                                                                                            <div class="mlbb-team-row {{ $t2Win ? 'is-winner' : ($t1Win ? 'is-loser' : '') }}">
+                                                                                                <div class="mlbb-team-info">
+                                                                                                    <span class="mlbb-team-tag">{{ $wm->status === 'bye' ? 'BY' : strtoupper(substr($t2Name, 0, 2)) }}</span>
+                                                                                                    <span class="mlbb-team-name">{{ $t2Name }}</span>
+                                                                                                </div>
+                                                                                                <span class="mlbb-team-score">{{ $wm->status === 'bye' ? '-' : ($wm->score2 ?? '-') }}</span>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                @endforeach
+                                                                            </div>
+                                                                        @endforeach
+                                                                    @else
+                                                                        @foreach ($rMatches as $wm)
+                                                                            @php
+                                                                                $t1Win = $wm->winner_id && (int) $wm->winner_id === (int) $wm->team1_id;
+                                                                                $t2Win = $wm->winner_id && (int) $wm->winner_id === (int) $wm->team2_id;
+                                                                                $t1Name = $wm->team1->name ?? 'TBD';
+                                                                                $t2Name = $wm->team2->name ?? ($wm->status === 'bye' ? 'DIRECT SEED (BYE)' : 'TBD');
+                                                                            @endphp
+                                                                            <div class="mlbb-slot {{ $hasPrev ? 'has-in' : '' }} mlbb-slot--final">
+                                                                                <div class="mlbb-card mlbb-card--grandfinal">
+                                                                                    <div class="mlbb-card-meta">
+                                                                                        <span>FINAL {{ strtoupper($wave->label) }}</span>
+                                                                                        <span class="mlbb-bo-pill">BO1</span>
+                                                                                    </div>
+                                                                                    <div class="mlbb-team-row {{ $t1Win ? 'is-winner' : ($t2Win ? 'is-loser' : '') }}">
+                                                                                        <div class="mlbb-team-info">
+                                                                                            <span class="mlbb-team-tag">{{ strtoupper(substr($t1Name, 0, 2)) }}</span>
+                                                                                            <span class="mlbb-team-name">{{ $t1Name }}</span>
+                                                                                        </div>
+                                                                                        <span class="mlbb-team-score">{{ $wm->status === 'bye' && $t1Win ? 'SEED' : ($wm->score1 ?? '-') }}</span>
+                                                                                    </div>
+                                                                                    <div class="mlbb-team-row {{ $t2Win ? 'is-winner' : ($t1Win ? 'is-loser' : '') }}">
+                                                                                        <div class="mlbb-team-info">
+                                                                                            <span class="mlbb-team-tag">{{ $wm->status === 'bye' ? 'BY' : strtoupper(substr($t2Name, 0, 2)) }}</span>
+                                                                                            <span class="mlbb-team-name">{{ $t2Name }}</span>
+                                                                                        </div>
+                                                                                        <span class="mlbb-team-score">{{ $wm->status === 'bye' ? '-' : ($wm->score2 ?? '-') }}</span>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        @endforeach
+                                                                    @endif
+                                                                </div>
+                                                            </div>
+                                                        @endforeach
+
+                                                        <div class="mlbb-col mlbb-col--champion">
+                                                            <div class="mlbb-col-head">
+                                                                <div class="mlbb-col-head-title">TIKET PLAYOFF</div>
+                                                                <div class="mlbb-col-head-sub">Juara {{ $wave->label }}</div>
+                                                            </div>
+                                                            <div class="mlbb-col-body">
+                                                                <div class="mlbb-slot has-in">
+                                                                    <div class="mlbb-champion-box">
+                                                                        <i class="fa-solid fa-ticket text-warning fs-24 mb-1"></i>
+                                                                        <div class="fs-11 text-uppercase text-warning fw-bold">Lolos Playoff</div>
+                                                                        <div class="fs-14 text-white fw-bold mt-1">
+                                                                            {{ $wave->winner_team?->name ?? $waveFinalMatch?->winner?->name ?? 'Menunggu Juara' }}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
                                                             </div>
                                                         </div>
-                                                    @endforeach
+                                                    </div>
                                                 </div>
                                             </div>
                                         @endif
@@ -318,66 +681,142 @@
                         </div>
 
                         @if ($tournament->is_bracket_published && $matchesByRound->count() > 0)
-                            <div class="row g-4">
-                                @foreach ($matchesByRound as $round => $roundMatches)
-                                    @php
-                                        $sampleFmt = $roundMatches->first()->format_meta ?? [
-                                            'stage_label' => 'Playoff Ronde ' . $round,
-                                            'bo_label' => 'Best of 3 (BO3)',
-                                            'bo_code' => 'BO3',
-                                            'win_target' => 2,
-                                        ];
-                                    @endphp
-                                    <div class="col-12">
-                                        <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-2 mb-3">
-                                            <h6 class="text-uppercase fw-bold theme-clr mb-0">
-                                                {{ $sampleFmt['stage_label'] }}
-                                            </h6>
-                                            <span class="badge bg-dark rounded-pill px-3 py-1 fs-12">
-                                                {{ $sampleFmt['bo_label'] }} &bull; Target {{ $sampleFmt['win_target'] }} Kemenangan
-                                            </span>
-                                        </div>
-                                        <div class="row g-3">
-                                            @foreach ($roundMatches as $match)
-                                                @php
-                                                    $t1Name = $match->team1->name ?? ($match->status === 'bye' ? 'BYE' : 'Pemenang Wave / TBD');
-                                                    $t2Name = $match->team2->name ?? ($match->status === 'bye' ? 'BYE' : 'Pemenang Wave / TBD');
-                                                    $mFmt = $match->format_meta ?? $sampleFmt;
-                                                    $mStatusLabels = [
-                                                        'pending' => 'Menunggu',
-                                                        'scheduled' => 'Terjadwal',
-                                                        'completed' => 'Selesai',
-                                                        'bye' => 'Bye (Lolos Otomatis)',
-                                                        'walkover' => 'Walkover (WO)',
-                                                    ];
-                                                @endphp
-                                                <div class="col-md-6">
-                                                    <div class="border rounded-3 p-3 bg-gray-10 h-100">
-                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                            <span class="fs-12 fw-semibold text-clr">
-                                                                Match #{{ $match->match_number }} ({{ $mFmt['bo_code'] }})
+                            @php
+                                $sortedPlayoffRounds = $matchesByRound->sortKeys();
+                                $playoffRoundKeys = $sortedPlayoffRounds->keys()->values();
+                                $mStatusLabels = [
+                                    'pending' => 'WAIT',
+                                    'scheduled' => 'JADWAL',
+                                    'completed' => 'FINAL',
+                                    'bye' => 'BYE',
+                                    'walkover' => 'WO',
+                                ];
+                            @endphp
+                            <div class="mlbb-arena-wrap">
+                                <div class="mlbb-tree">
+                                    @foreach ($playoffRoundKeys as $rIdx => $round)
+                                        @php
+                                            $roundMatches = $sortedPlayoffRounds->get($round)->sortBy('match_number')->values();
+                                            $hasPrev = $rIdx > 0;
+                                            $hasNext = $rIdx < ($playoffRoundKeys->count() - 1);
+                                            $sampleFmt = $roundMatches->first()->format_meta ?? [
+                                                'stage_label' => 'Playoff Ronde ' . $round,
+                                                'bo_label' => 'Best of 3 (BO3)',
+                                                'bo_code' => 'BO3',
+                                                'win_target' => 2,
+                                            ];
+                                        @endphp
+                                        <div class="mlbb-col">
+                                            <div class="mlbb-col-head">
+                                                <div class="mlbb-col-head-title">{{ $sampleFmt['stage_label'] }}</div>
+                                                <div class="mlbb-col-head-sub">{{ $sampleFmt['bo_label'] }} &bull; {{ $sampleFmt['win_target'] }} Win</div>
+                                            </div>
+                                            <div class="mlbb-col-body">
+                                                @if ($hasNext && $roundMatches->count() >= 2)
+                                                    @foreach ($roundMatches->chunk(2) as $pair)
+                                                        @php $pairItems = $pair->values(); @endphp
+                                                        <div class="mlbb-pair">
+                                                            @foreach ($pairItems as $pIdx => $match)
+                                                                @php
+                                                                    $slotConn = $pIdx === 0 ? 'mlbb-slot--top' : 'mlbb-slot--bottom';
+                                                                    $mFmt = $match->format_meta ?? $sampleFmt;
+                                                                    $t1Win = $match->winner_id && (int) $match->winner_id === (int) $match->team1_id;
+                                                                    $t2Win = $match->winner_id && (int) $match->winner_id === (int) $match->team2_id;
+                                                                    $t1Name = $match->team1->name ?? 'Pemenang Wave / TBD';
+                                                                    $t2Name = $match->team2->name ?? ($match->status === 'bye' ? 'DIRECT SEED (BYE)' : 'Pemenang Wave / TBD');
+                                                                @endphp
+                                                                <div class="mlbb-slot {{ $hasPrev ? 'has-in' : '' }} {{ $slotConn }}">
+                                                                    <div class="mlbb-card {{ $match->status === 'bye' ? 'mlbb-card--bye' : '' }}">
+                                                                        <div class="mlbb-card-meta">
+                                                                            <span>M#{{ $match->match_number }} &bull; {{ $mStatusLabels[$match->status] ?? strtoupper($match->status) }}</span>
+                                                                            <span class="mlbb-bo-pill">{{ $mFmt['bo_code'] }}</span>
+                                                                        </div>
+                                                                        <div class="mlbb-team-row {{ $t1Win ? 'is-winner' : ($t2Win ? 'is-loser' : '') }}">
+                                                                            <div class="mlbb-team-info">
+                                                                                <span class="mlbb-team-tag">{{ strtoupper(substr($t1Name, 0, 2)) }}</span>
+                                                                                <span class="mlbb-team-name">{{ $t1Name }}</span>
+                                                                            </div>
+                                                                            <span class="mlbb-team-score">{{ $match->status === 'bye' && $t1Win ? 'SEED' : ($match->status === 'walkover' && $t1Win ? 'WO' : ($match->score1 ?? '-')) }}</span>
+                                                                        </div>
+                                                                        <div class="mlbb-team-row {{ $t2Win ? 'is-winner' : ($t1Win ? 'is-loser' : '') }}">
+                                                                            <div class="mlbb-team-info">
+                                                                                <span class="mlbb-team-tag">{{ $match->status === 'bye' ? 'BY' : strtoupper(substr($t2Name, 0, 2)) }}</span>
+                                                                                <span class="mlbb-team-name">{{ $t2Name }}</span>
+                                                                            </div>
+                                                                            <span class="mlbb-team-score">{{ $match->status === 'bye' ? '-' : ($match->status === 'walkover' && $t2Win ? 'WO' : ($match->score2 ?? '-')) }}</span>
+                                                                        </div>
+                                                                        @if ($match->scheduled_at)
+                                                                            <div class="mlbb-card-foot">
+                                                                                <span><i class="fa-regular fa-clock me-1"></i>{{ \Carbon\Carbon::parse($match->scheduled_at)->translatedFormat('d M Y, H:i') }}</span>
+                                                                            </div>
+                                                                        @endif
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                    @endforeach
+                                                @else
+                                                    @foreach ($roundMatches as $match)
+                                                        @php
+                                                            $mFmt = $match->format_meta ?? $sampleFmt;
+                                                            $t1Win = $match->winner_id && (int) $match->winner_id === (int) $match->team1_id;
+                                                            $t2Win = $match->winner_id && (int) $match->winner_id === (int) $match->team2_id;
+                                                            $t1Name = $match->team1->name ?? 'Pemenang SF 1';
+                                                            $t2Name = $match->team2->name ?? 'Pemenang SF 2';
+                                                        @endphp
+                                                        <div class="mlbb-slot {{ $hasPrev ? 'has-in' : '' }} mlbb-slot--final">
+                                                            <div class="mlbb-card mlbb-card--grandfinal">
+                                                                <div class="mlbb-card-meta">
+                                                                    <span class="text-warning fw-bold"><i class="fa-solid fa-trophy me-1"></i>GRAND FINAL</span>
+                                                                    <span class="mlbb-bo-pill">{{ $mFmt['bo_code'] }}</span>
+                                                                </div>
+                                                                <div class="mlbb-team-row {{ $t1Win ? 'is-winner' : ($t2Win ? 'is-loser' : '') }}">
+                                                                    <div class="mlbb-team-info">
+                                                                        <span class="mlbb-team-tag">{{ strtoupper(substr($t1Name, 0, 2)) }}</span>
+                                                                        <span class="mlbb-team-name">{{ $t1Name }}</span>
+                                                                    </div>
+                                                                    <span class="mlbb-team-score">{{ $match->score1 ?? '-' }}</span>
+                                                                </div>
+                                                                <div class="mlbb-team-row {{ $t2Win ? 'is-winner' : ($t1Win ? 'is-loser' : '') }}">
+                                                                    <div class="mlbb-team-info">
+                                                                        <span class="mlbb-team-tag">{{ strtoupper(substr($t2Name, 0, 2)) }}</span>
+                                                                        <span class="mlbb-team-name">{{ $t2Name }}</span>
+                                                                    </div>
+                                                                    <span class="mlbb-team-score">{{ $match->score2 ?? '-' }}</span>
+                                                                </div>
                                                                 @if ($match->scheduled_at)
-                                                                    &bull; {{ \Carbon\Carbon::parse($match->scheduled_at)->translatedFormat('d M, H:i') }}
+                                                                    <div class="mlbb-card-foot">
+                                                                        <span><i class="fa-regular fa-clock me-1"></i>{{ \Carbon\Carbon::parse($match->scheduled_at)->translatedFormat('d M Y, H:i') }}</span>
+                                                                    </div>
                                                                 @endif
-                                                            </span>
-                                                            <span class="badge bg-dark fs-11">
-                                                                {{ $mStatusLabels[$match->status] ?? ucfirst($match->status) }}
-                                                            </span>
+                                                            </div>
                                                         </div>
-                                                        <div class="d-flex justify-content-between align-items-center py-1 px-2 rounded-2 mb-1 {{ $match->winner_id && $match->winner_id == $match->team1_id ? 'bg-white border border-success' : 'bg-white' }}">
-                                                            <span class="fs-14 fw-semibold text-black">{{ $t1Name }}</span>
-                                                            <span class="fs-14 fw-bold theme-clr">{{ $match->score1 ?? '-' }}</span>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between align-items-center py-1 px-2 rounded-2 {{ $match->winner_id && $match->winner_id == $match->team2_id ? 'bg-white border border-success' : 'bg-white' }}">
-                                                            <span class="fs-14 fw-semibold text-black">{{ $t2Name }}</span>
-                                                            <span class="fs-14 fw-bold theme-clr">{{ $match->score2 ?? '-' }}</span>
-                                                        </div>
+                                                    @endforeach
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+
+                                    <!-- Kolom Champion / Juara 1 Event -->
+                                    <div class="mlbb-col mlbb-col--champion">
+                                        <div class="mlbb-col-head">
+                                            <div class="mlbb-col-head-title">CHAMPION</div>
+                                            <div class="mlbb-col-head-sub">Juara 1 Event MLBB</div>
+                                        </div>
+                                        <div class="mlbb-col-body">
+                                            <div class="mlbb-slot has-in">
+                                                <div class="mlbb-champion-box">
+                                                    <i class="fa-solid fa-crown text-warning fs-28 mb-1"></i>
+                                                    <div class="fs-11 text-uppercase text-warning fw-bold">Champion / Juara 1</div>
+                                                    <div class="fs-16 text-white fw-bold mt-1 mb-1">
+                                                        {{ $finalMatch?->winner?->name ?? 'Menunggu Grand Final' }}
                                                     </div>
+                                                    <span class="fs-11 text-light opacity-75">{{ $tournament->name }}</span>
                                                 </div>
-                                            @endforeach
+                                            </div>
                                         </div>
                                     </div>
-                                @endforeach
+                                </div>
 
                                 @if ($thirdPlaceMatch)
                                     @php
@@ -385,41 +824,37 @@
                                             'bo_label' => 'Best of 5 (BO5)',
                                             'bo_code' => 'BO5',
                                         ];
+                                        $tp1Win = $thirdPlaceMatch->winner_id && (int) $thirdPlaceMatch->winner_id === (int) $thirdPlaceMatch->team1_id;
+                                        $tp2Win = $thirdPlaceMatch->winner_id && (int) $thirdPlaceMatch->winner_id === (int) $thirdPlaceMatch->team2_id;
+                                        $tp1Name = $thirdPlaceMatch->team1->name ?? 'Kalah Semifinal 1';
+                                        $tp2Name = $thirdPlaceMatch->team2->name ?? 'Kalah Semifinal 2';
                                     @endphp
-                                    <div class="col-12">
-                                        <div class="d-flex flex-wrap align-items-center justify-content-between border-bottom pb-2 mb-3">
-                                            <h6 class="text-uppercase fw-bold text-black mb-0">
-                                                Perebutan Juara 3 (Third Place)
-                                            </h6>
-                                            <span class="badge bg-dark rounded-pill px-3 py-1 fs-12">
-                                                {{ $tpFmt['bo_label'] }}
-                                            </span>
-                                        </div>
-                                        <div class="border rounded-3 p-3 bg-gray-10">
-                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                <span class="fs-12 fw-semibold text-clr">
-                                                    Third Place ({{ $tpFmt['bo_code'] }})
-                                                    @if ($thirdPlaceMatch->scheduled_at)
-                                                        &bull; {{ \Carbon\Carbon::parse($thirdPlaceMatch->scheduled_at)->translatedFormat('d M, H:i') }}
-                                                    @endif
-                                                </span>
-                                                <span class="badge bg-dark fs-11">
-                                                    {{ ucfirst($thirdPlaceMatch->status) }}
-                                                </span>
-                                            </div>
-                                            <div class="row g-2">
-                                                <div class="col-sm-6">
-                                                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-2 {{ $thirdPlaceMatch->winner_id && $thirdPlaceMatch->winner_id == $thirdPlaceMatch->team1_id ? 'bg-white border border-success' : 'bg-white' }}">
-                                                        <span class="fs-14 fw-semibold text-black">{{ $thirdPlaceMatch->team1->name ?? 'Kalah Semifinal 1' }}</span>
-                                                        <span class="fs-14 fw-bold theme-clr">{{ $thirdPlaceMatch->score1 ?? '-' }}</span>
-                                                    </div>
+                                    <div class="mlbb-third-wrap">
+                                        <div class="mlbb-third-box">
+                                            <div class="mlbb-card">
+                                                <div class="mlbb-card-meta">
+                                                    <span class="text-info fw-bold"><i class="fa-solid fa-medal me-1"></i>PEREBUTAN JUARA 3 &bull; {{ $tpFmt['bo_label'] }}</span>
+                                                    <span class="mlbb-bo-pill">{{ $tpFmt['bo_code'] }}</span>
                                                 </div>
-                                                <div class="col-sm-6">
-                                                    <div class="d-flex justify-content-between align-items-center py-2 px-3 rounded-2 {{ $thirdPlaceMatch->winner_id && $thirdPlaceMatch->winner_id == $thirdPlaceMatch->team2_id ? 'bg-white border border-success' : 'bg-white' }}">
-                                                        <span class="fs-14 fw-semibold text-black">{{ $thirdPlaceMatch->team2->name ?? 'Kalah Semifinal 2' }}</span>
-                                                        <span class="fs-14 fw-bold theme-clr">{{ $thirdPlaceMatch->score2 ?? '-' }}</span>
+                                                <div class="mlbb-team-row {{ $tp1Win ? 'is-winner' : ($tp2Win ? 'is-loser' : '') }}">
+                                                    <div class="mlbb-team-info">
+                                                        <span class="mlbb-team-tag">{{ strtoupper(substr($tp1Name, 0, 2)) }}</span>
+                                                        <span class="mlbb-team-name">{{ $tp1Name }}</span>
                                                     </div>
+                                                    <span class="mlbb-team-score">{{ $thirdPlaceMatch->score1 ?? '-' }}</span>
                                                 </div>
+                                                <div class="mlbb-team-row {{ $tp2Win ? 'is-winner' : ($tp1Win ? 'is-loser' : '') }}">
+                                                    <div class="mlbb-team-info">
+                                                        <span class="mlbb-team-tag">{{ strtoupper(substr($tp2Name, 0, 2)) }}</span>
+                                                        <span class="mlbb-team-name">{{ $tp2Name }}</span>
+                                                    </div>
+                                                    <span class="mlbb-team-score">{{ $thirdPlaceMatch->score2 ?? '-' }}</span>
+                                                </div>
+                                                @if ($thirdPlaceMatch->scheduled_at)
+                                                    <div class="mlbb-card-foot">
+                                                        <span><i class="fa-regular fa-clock me-1"></i>{{ \Carbon\Carbon::parse($thirdPlaceMatch->scheduled_at)->translatedFormat('d M Y, H:i') }}</span>
+                                                    </div>
+                                                @endif
                                             </div>
                                         </div>
                                     </div>

@@ -85,14 +85,23 @@
                                         <span class="badge badge-{{ $badgeMap[$reg->status] ?? 'secondary' }} text-uppercase">
                                             {{ $reg->status }}
                                         </span>
+                                        @if ($reg->wave_number)
+                                            <br><span class="badge badge-soft-info mt-1">Wave {{ $reg->wave_number }}</span>
+                                        @endif
                                     </td>
                                     <td>{{ $reg->admin_note ?: '-' }}</td>
                                     <td class="text-nowrap">
-                                        {{-- Tombol 1: Terima --}}
-                                        <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline">
+                                        {{-- Tombol 1: Terima (+ Pilih Wave) --}}
+                                        <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline-flex align-items-center mb-1">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="btn btn-sm btn-success mb-1"
+                                            <select name="wave_number" class="form-control form-control-sm mr-1" style="width: 92px;" title="Pilih Wave (otomatis jika kosong)">
+                                                <option value="">Auto Wave</option>
+                                                @for ($w = 1; $w <= 10; $w++)
+                                                    <option value="{{ $w }}" {{ (int) $reg->wave_number === $w ? 'selected' : '' }}>Wave {{ $w }}</option>
+                                                @endfor
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-success"
                                                     onclick="return confirm('Terima pendaftaran tim {{ $reg->team->name }}?')">
                                                 Terima
                                             </button>
