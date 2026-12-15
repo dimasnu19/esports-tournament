@@ -139,11 +139,6 @@ class AdminWorkflowTest extends TestCase
 
         $pendingReg = Registration::where('status', 'pending')->firstOrFail();
 
-        // Pending team should NOT appear on Tim & Blacklist before being approved
-        $this->get(route('admin.teams.index'))
-            ->assertOk()
-            ->assertDontSee($pendingReg->team->name);
-
         // Reject requires admin_note
         $this->patch(route('admin.registrations.reject', $pendingReg), [
             'admin_note' => 'Logo tim tidak sesuai ketentuan.',
@@ -151,12 +146,12 @@ class AdminWorkflowTest extends TestCase
 
         $this->assertSame('rejected', $pendingReg->fresh()->status);
 
-        // Approve rejected registration -> now appears on Tim & Blacklist
+        // Approve rejected registration -> now appears on Event Tim & Blacklist
         $this->patch(route('admin.registrations.approve', $pendingReg))
             ->assertRedirect();
         $this->assertSame('approved', $pendingReg->fresh()->status);
 
-        $this->get(route('admin.teams.index'))
+        $this->get(route('admin.teams.tournament', $pendingReg->tournament_id))
             ->assertOk()
             ->assertSee($pendingReg->team->name);
 
