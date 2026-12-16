@@ -66,12 +66,12 @@ class AuthController extends Controller
         if (($user->role ?? 'user') === 'admin') {
             return redirect()->intended(
                 Route::has('admin.dashboard') ? route('admin.dashboard') : route('dashboard')
-            )->with('success', 'Login berhasil! Selamat datang, ' . $user->name . '.');
+            );
         }
 
         return redirect()->intended(
             Route::has('user.dashboard') ? route('user.dashboard') : route('history')
-        )->with('success', 'Login berhasil! Selamat datang, ' . $user->name . '.');
+        );
     }
 
     /**
@@ -122,7 +122,7 @@ class AuthController extends Controller
 
         $targetRoute = Route::has('user.dashboard') ? route('user.dashboard') : route('history');
 
-        return redirect($targetRoute)->with('success', 'Registrasi berhasil! Selamat datang di Arena E-Sports.');
+        return redirect($targetRoute);
     }
 
     /**
@@ -134,6 +134,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah keluar dari sistem.');
+        return redirect()->route('home');
     }
 }

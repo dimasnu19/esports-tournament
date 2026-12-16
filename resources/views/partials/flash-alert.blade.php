@@ -1,36 +1,39 @@
 @php
     $swalConfig = null;
+    $isAuthPage = request()->routeIs('login', 'login.attempt', 'register', 'register.store');
 
-    if (session('success')) {
-        $swalConfig = [
-            'icon' => 'success',
-            'title' => 'Berhasil',
-            'text' => session('success'),
-        ];
-    } elseif (session('error')) {
-        $swalConfig = [
-            'icon' => 'error',
-            'title' => 'Gagal',
-            'text' => session('error'),
-        ];
-    } elseif (session('warning')) {
-        $swalConfig = [
-            'icon' => 'warning',
-            'title' => 'Perhatian',
-            'text' => session('warning'),
-        ];
-    } elseif (session('info')) {
-        $swalConfig = [
-            'icon' => 'info',
-            'title' => 'Informasi',
-            'text' => session('info'),
-        ];
-    } elseif ($errors->any()) {
-        $swalConfig = [
-            'icon' => 'error',
-            'title' => 'Gagal',
-            'text' => $errors->first(),
-        ];
+    if (!$isAuthPage) {
+        if (session('success')) {
+            $swalConfig = [
+                'icon' => 'success',
+                'title' => 'Berhasil',
+                'text' => session('success'),
+            ];
+        } elseif (session('error')) {
+            $swalConfig = [
+                'icon' => 'error',
+                'title' => 'Gagal',
+                'text' => session('error'),
+            ];
+        } elseif (session('warning')) {
+            $swalConfig = [
+                'icon' => 'warning',
+                'title' => 'Perhatian',
+                'text' => session('warning'),
+            ];
+        } elseif (session('info')) {
+            $swalConfig = [
+                'icon' => 'info',
+                'title' => 'Informasi',
+                'text' => session('info'),
+            ];
+        } elseif ($errors->any()) {
+            $swalConfig = [
+                'icon' => 'error',
+                'title' => 'Gagal',
+                'text' => $errors->first(),
+            ];
+        }
     }
 @endphp
 
