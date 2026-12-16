@@ -75,6 +75,13 @@
                             <span>Input Skor &amp; Hasil</span>
                         </a>
                     </li>
+
+                    <li class="{{ request()->routeIs('admin.schedule-thumbnails.*') ? 'mm-active' : '' }}">
+                        <a href="{{ route('admin.schedule-thumbnails.index') }}" class="waves-effect">
+                            <i class="feather-image"></i>
+                            <span>Thumbnail Jadwal</span>
+                        </a>
+                    </li>
                 @endif
             </ul>
         </div>

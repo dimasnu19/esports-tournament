@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Landing;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Landing\Concerns\InteractsWithEsportsSchema;
+use App\Models\ScheduleThumbnail;
 use Illuminate\Support\Facades\Schema;
 
 class HomeController extends Controller
@@ -72,12 +73,15 @@ class HomeController extends Controller
             }
         }
 
+        $schedulePhaseThumbnails = ScheduleThumbnail::resolvedMap();
+
         return view('landing.home', compact(
             'tournaments',
             'upcomingMatches',
             'latestArticles',
             'roleArticles',
-            'sponsorArticles'
+            'sponsorArticles',
+            'schedulePhaseThumbnails'
         ));
     }
 }

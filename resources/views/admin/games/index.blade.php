@@ -61,7 +61,7 @@
                                             <i class="feather-edit"></i> Edit
                                         </a>
                                         <form action="{{ route('admin.games.destroy', $game) }}" method="POST" class="d-inline"
-                                              onsubmit="return confirm('Yakin ingin menghapus game ini?')">
+                                              data-confirm="Yakin ingin menghapus game ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-danger">

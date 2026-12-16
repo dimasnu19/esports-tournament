@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\MatchController as AdminMatchController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\RegistrationController as AdminRegistrationController;
+use App\Http\Controllers\Admin\ScheduleThumbnailController as AdminScheduleThumbnailController;
 use App\Http\Controllers\Admin\TeamController as AdminTeamController;
 use App\Http\Controllers\Admin\TournamentController as AdminTournamentController;
 use App\Http\Controllers\Auth\AuthController;
@@ -195,4 +196,12 @@ Route::middleware(['auth', 'check.blacklist', 'role:admin'])
         Route::get('/admin/matches/results', [AdminMatchController::class, 'results'])->name('matches.results');
         Route::patch('/admin/matches/{match}/score', [AdminMatchController::class, 'updateScore'])
             ->name('matches.score');
+
+        // Thumbnail Jadwal Pertandingan Wave & Playoff
+        Route::get('/admin/schedule-thumbnails', [AdminScheduleThumbnailController::class, 'index'])
+            ->name('schedule-thumbnails.index');
+        Route::put('/admin/schedule-thumbnails/phase/{phaseKey}', [AdminScheduleThumbnailController::class, 'updatePhase'])
+            ->name('schedule-thumbnails.phase.update');
+        Route::put('/admin/schedule-thumbnails/match/{match}', [AdminScheduleThumbnailController::class, 'updateMatch'])
+            ->name('schedule-thumbnails.match.update');
     });

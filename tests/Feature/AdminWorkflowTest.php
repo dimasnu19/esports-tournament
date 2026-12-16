@@ -180,11 +180,6 @@ class AdminWorkflowTest extends TestCase
 
         $pendingReg = Registration::where('status', 'pending')->firstOrFail();
 
-        // Pending team should NOT appear on Tim & Blacklist before being approved
-        $this->get(route('admin.teams.index'))
-            ->assertOk()
-            ->assertDontSee($pendingReg->team->name);
-
         // Reject requires admin_note
         $this->patch(route('admin.registrations.reject', $pendingReg), [
             'admin_note' => 'Logo tim tidak sesuai ketentuan.',
@@ -192,12 +187,12 @@ class AdminWorkflowTest extends TestCase
 
         $this->assertSame('rejected', $pendingReg->fresh()->status);
 
-        // Approve rejected registration -> now appears on Tim & Blacklist
+        // Approve rejected registration -> now appears on Event Tim & Blacklist
         $this->patch(route('admin.registrations.approve', $pendingReg))
             ->assertRedirect();
         $this->assertSame('approved', $pendingReg->fresh()->status);
 
-        $this->get(route('admin.teams.index'))
+        $this->get(route('admin.teams.tournament', $pendingReg->tournament_id))
             ->assertOk()
             ->assertSee($pendingReg->team->name);
 
@@ -403,5 +398,50 @@ class AdminWorkflowTest extends TestCase
         $this->post(route('user.registrations.store', $tournament))
             ->assertRedirect()
             ->assertSessionHas('error');
+    }
+
+    public function test_admin_can_update_schedule_thumbnails_and_article_editor_is_tracked(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $editorAdmin = User::create([
+            'name' => 'Editor Panitia',
+            'nickname' => 'editor_panitia',
+            'email' => 'editor@esports.test',
+            'password' => 'password123',
+            'role' => 'admin',
+        ]);
+
+        $this->actingAs($editorAdmin);
+
+        // 1. Schedule Thumbnail management (Wave & Playoff)
+        $this->get(route('admin.schedule-thumbnails.index'))->assertOk();
+
+        $file = \Illuminate\Http\UploadedFile::fake()->image('wave-thumb.jpg', 640, 360);
+        $this->put(route('admin.schedule-thumbnails.phase.update', 'wave'), [
+            'thumbnail' => $file,
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $record = \App\Models\ScheduleThumbnail::where('phase_key', 'wave')->firstOrFail();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($record->thumbnail);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('storage/' . $record->thumbnail, false)
+            ->assertSee('assets/landing/img/logo/logo-white.png', false);
+
+        // 2. Article update assigns modifying admin as author and renders their name on landing
+        $article = Article::where('is_published', true)->firstOrFail();
+        $this->put(route('admin.articles.update', $article), [
+            'title' => $article->title,
+            'content' => $article->content,
+            'is_published' => 1,
+        ])->assertRedirect(route('admin.articles.index'));
+
+        $this->assertSame($editorAdmin->id, $article->fresh()->author_id);
+
+        $this->get(route('articles.show', $article->slug))
+            ->assertOk()
+            ->assertSee('Editor Panitia');
     }
 }

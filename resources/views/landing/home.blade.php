@@ -386,9 +386,13 @@
                                 $matchTime = $match->scheduled_at
                                     ? \Carbon\Carbon::parse($match->scheduled_at)->translatedFormat('d M Y • H:i')
                                     : 'Menunggu Jadwal';
-                                $matchThumb = asset(
-                                    'assets/landing/img/home-1/super-deals' . (($index % 3) + 1) . '.jpg',
-                                );
+                                $matchPhaseKey = (!empty($match->wave_number) || ($match->stage ?? null) === 'wave')
+                                    ? 'wave'
+                                    : ((in_array($match->match_type ?? null, ['final', 'third_place'], true) || !empty($match->loser_next_match_id)) ? 'final' : 'playoff');
+                                $matchThumb = !empty($match->thumbnail)
+                                    ? asset('storage/' . $match->thumbnail)
+                                    : ($schedulePhaseThumbnails[$matchPhaseKey]
+                                        ?? asset('assets/landing/img/home-1/super-deals' . (($index % 3) + 1) . '.jpg'));
                                 $fmt = $match->format_meta ?? [
                                     'stage_label' => 'Playoff Ronde ' . ($match->round ?? 1),
                                     'bo_label' => 'Best of 3 (BO3)',
@@ -450,7 +454,7 @@
                                     'bo' => 'Best of 1 (BO1)',
                                     'time' => '20 Mei 2026 • 19:00 WIB',
                                     'tour' => 'Arena MLBB Championship S4',
-                                    'img' => 'assets/landing/img/home-1/super-deals1.jpg',
+                                    'img' => $schedulePhaseThumbnails['wave'] ?? asset('assets/landing/img/home-1/super-deals1.jpg'),
                                     'delay' => '0.3s',
                                 ],
                                 [
@@ -459,7 +463,7 @@
                                     'bo' => 'Best of 5 (BO5)',
                                     'time' => '22 Mei 2026 • 17:00 WIB',
                                     'tour' => 'MLBB Campus Masters 2026',
-                                    'img' => 'assets/landing/img/home-1/super-deals2.jpg',
+                                    'img' => $schedulePhaseThumbnails['playoff'] ?? asset('assets/landing/img/home-1/super-deals2.jpg'),
                                     'delay' => '0.4s',
                                 ],
                                 [
@@ -468,7 +472,7 @@
                                     'bo' => 'Best of 7 (BO7)',
                                     'time' => '23 Mei 2026 • 19:30 WIB',
                                     'tour' => 'MLBB Campus Masters 2026',
-                                    'img' => 'assets/landing/img/home-1/super-deals3.jpg',
+                                    'img' => $schedulePhaseThumbnails['final'] ?? asset('assets/landing/img/home-1/super-deals3.jpg'),
                                     'delay' => '0.5s',
                                 ],
                             ];
@@ -478,7 +482,7 @@
                                 <div class="restaurant-card position-relative border card-scale h-100 rounded-12 wow fadeInUp"
                                     data-wow-delay="{{ $fm['delay'] }}">
                                     <div class="thumb rounded-top-3 d-block position-relative">
-                                        <img src="{{ asset($fm['img']) }}" alt="{{ $fm['teams'] }}" class="w-100">
+                                        <img src="{{ $fm['img'] }}" alt="{{ $fm['teams'] }}" class="w-100">
                                         <div
                                             class="position-absolute start-0 bottom-0 mb-xxl-3 mb-2 ms-xxl-4 ms-xl-3 ms-2 top-badge bg6 fs-10 rounded-1 py-1 lh-base px-2 text-white heading-font fw-500 d-inline-flex align-items-center gap-1 z-1">
                                             <img src="{{ asset('assets/landing/img/icons/top-badge.svg') }}" alt="badge">
@@ -565,7 +569,7 @@
                                         <ul class="blog-admin mb-1 d-flex align-items-center gap-2">
                                             <li class="d-flex align-items-center gap-2 text-clr fs-14">
                                                 <i class="fa-regular fa-calendar text-clr"></i>
-                                                {{ $formattedDate }} / Admin
+                                                {{ $formattedDate }} / {{ $article->author->name ?? 'Admin' }}
                                             </li>
                                         </ul>
                                         <h5>

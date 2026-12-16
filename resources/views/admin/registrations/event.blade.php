@@ -117,7 +117,8 @@
                                     </td>
                                     <td>{{ $reg->admin_note ?: '-' }}</td>
                                     <td class="text-nowrap">
-                                        <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline-flex align-items-center mb-1">
+                                        <form action="{{ route('admin.registrations.approve', $reg) }}" method="POST" class="d-inline-flex align-items-center mb-1"
+                                              data-confirm="Terima pendaftaran tim {{ $reg->team->name }}?">
                                             @csrf
                                             @method('PATCH')
                                             <select name="wave_number" class="form-control form-control-sm mr-1" style="width: 112px;" title="Pilih Wave (otomatis jika kosong)">
@@ -131,8 +132,7 @@
                                                     </option>
                                                 @endfor
                                             </select>
-                                            <button type="submit" class="btn btn-sm btn-success"
-                                                    onclick="return confirm('Terima pendaftaran tim {{ $reg->team->name }}?')">
+                                            <button type="submit" class="btn btn-sm btn-success">
                                                 Terima
                                             </button>
                                         </form>
@@ -142,11 +142,11 @@
                                             Tolak / DQ
                                         </button>
 
-                                        <form action="{{ route('admin.registrations.destroy', $reg) }}" method="POST" class="d-inline">
+                                        <form action="{{ route('admin.registrations.destroy', $reg) }}" method="POST" class="d-inline"
+                                              data-confirm="Batalkan dan hapus pendaftaran tim {{ $reg->team->name }}?">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-danger mb-1"
-                                                    onclick="return confirm('Batalkan dan hapus pendaftaran tim {{ $reg->team->name }}?')">
+                                            <button type="submit" class="btn btn-sm btn-danger mb-1">
                                                 Hapus
                                             </button>
                                         </form>

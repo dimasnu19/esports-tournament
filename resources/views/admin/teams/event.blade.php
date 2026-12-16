@@ -95,7 +95,7 @@
                                         @if ($latestBlacklist)
                                             <form action="{{ route('admin.teams.event.unblacklist', [$tournament, $team]) }}" method="POST"
                                                   class="d-inline"
-                                                  onsubmit="return confirm('Cabut status blacklist tim {{ $team->name }} pada event ini?')">
+                                                  data-confirm="Cabut status blacklist tim {{ $team->name }} pada event ini?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-success">Cabut Blacklist</button>

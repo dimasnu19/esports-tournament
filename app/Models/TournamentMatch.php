@@ -29,6 +29,7 @@ class TournamentMatch extends Model
         'next_match_slot',
         'loser_next_match_id',
         'scheduled_at',
+        'thumbnail',
         'status',
     ];
 

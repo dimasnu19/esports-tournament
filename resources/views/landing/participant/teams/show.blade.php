@@ -7,7 +7,7 @@
 @section('content')
     <section class="teams-section fix pb-5 position-relative">
         <div class="container pb-4">
-            @include('landing.participant.teams._panel', [
+            @include('landing.participant.teams.panel', [
                 'team' => $team,
                 'isCaptain' => $isCaptain,
                 'isLocked' => $isLocked,
